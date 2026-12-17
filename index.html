@@ -1,85 +1,1601 @@
-<!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>MALLA</title>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-<style>*{box-sizing:border-box}body{font-family:Arial;margin:0;background:#f2f4f7;font-size:13px;width:100%}header{background:#1a1a2e;color:#fff;padding:8px;text-align:center;font-size:16px;width:100%}header b{display:block}.tabs{display:flex;gap:4px;padding:6px 6px 0;overflow-x:auto;width:100%}.tabs button{flex:1;min-width:90px;border:0;padding:7px 5px;border-radius:7px 7px 0 0;background:#e0e0e0;color:#333;cursor:pointer;font-weight:700;font-size:12px;white-space:nowrap}.tabs button.on{background:#fff;color:#1a1a2e}.card{background:#fff;margin:0 6px 8px;padding:10px;border-radius:0 8px 8px 8px;width:calc(100% - 12px)}input,select{padding:7px;border:1px solid #ccc;border-radius:7px;width:100%;font-size:13px;margin-bottom:5px}table{width:100%;border-collapse:collapse}th{background:#444;color:#fff;padding:5px 6px;text-align:left;font-size:11px;white-space:nowrap}td{border-bottom:1px solid #eee;padding:3px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;line-height:1.1}td input{padding:5px;font-size:12px;height:28px;margin:0;min-width:70px}td input.horario{min-width:130px}td input.obs{min-width:160px}td.cedula input{font-size:13px;font-weight:800;min-width:100px}td.nombre input{font-size:13px;font-weight:700;min-width:180px}.alerta{background:#f8d7da;color:#842029;font-weight:700;text-align:center;font-size:11px;padding:2px 4px;border-radius:4px;white-space:nowrap}.sinid{background:#fff3cd!important;color:#842029;font-weight:800;text-align:center}.sinid2{background:#f8d7da!important;color:#842029;font-weight:800;text-align:center}.ok{background:#d1e7dd;color:#0f5132;font-weight:700;text-align:center;font-size:12px;padding:4px 6px;border-radius:4px;white-space:normal;line-height:1.3}.mal{background:#f8d7da;color:#842029;font-weight:700;text-align:center;font-size:11px;padding:4px 6px;border-radius:4px;white-space:normal;line-height:1.3}.nuevo{background:#fff3cd}.flex{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;width:100%}.flex>*{flex:1 1 auto}.btn{background:#e9ecef;color:#333;border:1px solid #d0d0d0;padding:7px 10px;border-radius:6px;font-weight:700;cursor:pointer;font-size:12px;width:100%;display:block;margin-bottom:4px;line-height:1.3;white-space:nowrap;text-align:center}.btnSubir{background:#ffec7a;color:#4a3d00;border:1px solid #e3cc4a}.btnPlantilla{background:#a9bef2;color:#162e5e;border:1px solid #82a0e0}.btnExportar{background:#f2a8a8;color:#5c1515;border:1px solid #de8383}.btnGuardar{background:#9fe0b3;color:#144a26;border:1px solid #77c793}.btnBorrar{background:#ffc48d;color:#5c2d05;border:1px solid #ef9e5e}.btnMini{background:#fff3cd;color:#664d03;border:1px solid #ffca2c;padding:5px 7px;border-radius:5px;font-weight:700;cursor:pointer;font-size:11px;white-space:normal;line-height:1.2}.small{font-size:11px;color:#555}.inst{background:#f2f2f2;border:1px solid #999;padding:7px;border-radius:7px;font-size:12px}.diag{background:#fff3cd;border:1px solid #ffca2c;padding:7px;border-radius:7px;font-size:12px}.scroll{overflow:auto;-webkit-overflow-scrolling:touch;max-height:70vh}td.valid{white-space:normal!important;min-width:230px;max-width:300px;overflow:visible;text-overflow:clip}</style></head>
-<body><header><b>MALLA V16</b></header>
-<div class="tabs"><button id="t-hoja1" class="on" onclick="show('hoja1')">1. PLANIFICACION</button><button id="t-horario" onclick="show('horario')">2. HORARIO</button><button id="t-quicker" onclick="show('quicker')">3. QUICKER</button><button id="t-geo" onclick="show('geo')">4. GEOVICTORIA</button></div>
-<div id="p-hoja1" class="card"><h3>1. PLANIFICACION - Hoja1</h3><div class="inst"><b>Fecha solo número:</b> Si en QUICKER dice 14/12/2026, aquí solo sale <b>14</b>. CC | 14 | 15 | 16... Q-W desde HORARIO.<br><b>SIN ID = SIN PLANIFICAR:</b> Si el HORARIO no está en HORARIO, la celda Q-W queda <b>vacía en amarillo/rojo</b>. <b>Ya no se inventa ID.</b><br><b>Ya NO hay botón Descargar Malla Completa en esta hoja.</b> Solo Descargar solo Planificacion.</div><br><div class="flex"><input type="file" id="fileMalla1" accept=".xlsx,.xls,.csv" onchange="loadMallaFile(this)" style="display:none"><button class="btn btnSubir" onclick="document.getElementById('fileMalla1').click()">📎 Subir Malla o solo QUICKER</button></div><div class="flex"><button class="btn btnExportar" onclick="descargarSoloHoja1()">⬇ Descargar solo Planificacion (Hoja1 solo numero)</button></div><div class="flex"><button class="btn btnGuardar" onclick="guardarTodo();alert('Guardado TODO')">💾 Guardar TODO</button><button class="btn btnBorrar" onclick="borrarTodo()">🗑 Borrar TODO</button></div><br><div class="diag" id="diagHoja1">Sube la Malla.</div><br><div class="diag" id="diagErrores" style="display:none"></div><br><input id="fHoja1" placeholder="Buscar CC..." oninput="renderHoja1()"><div class="scroll"><table><thead><tr id="thHoja1"></tr></thead><tbody id="tbHoja1"></tbody></table></div></div>
-<div id="p-horario" class="card" style="display:none"><h3>2. HORARIO - VALIDACION automática + OBSERVACION modificable</h3><div class="inst"><b>VALIDACION no se escribe, se calcula sola:</b> Cambias CAFAM, GEO, ID, COLACION o EXTRA y al salir de la celda la VALIDACION cambia sola a ✅ OK o ⚠ ID correcto es X. Si antes no te dejaba modificar, es porque intentabas escribir directo en VALIDACION, esa es solo lectura.<br><b>OBSERVACION SÍ se puede modificar:</b> Nueva columna G OBSERVACION con campo para escribir tu nota manual, ej: “Validado”, “Revisar”. Se guarda con Guardar solo HORARIO y sale en la descarga de HORARIO.<br><b>Ya NO hay columna BUSCAR ID al final.</b> Al llenar CAFAM / GEO / COLACION ya te autobusa el ID, y en VALIDACION sale el botón 🔍 Usar ID correcto cuando no coincide.<br><b>ID por HORARIO + COLACION:</b> Blanco = 0, 60 = busca Geo con colación 60. Ej: GEO 08:00 A 16:00 + colación 60 → ID 309, no 33.<br>Columnas: A CAFAM, B GEO (solo 1), C ID, D COLACION, E TIEMPO EXTRA, F VALIDACION (automática, no se escribe), G OBSERVACION (sí se puede modificar). Primero sube GeoVictoria en la 4.</div><br><div class="flex"><input type="file" id="fileHorario" accept=".xlsx,.xls,.csv" onchange="loadHorarioFile(this)" style="display:none"><button class="btn btnSubir" onclick="document.getElementById('fileHorario').click()">📎 Subir solo HORARIO</button></div><div class="flex"><button class="btn btnPlantilla" onclick="plantillaHorario()">⬇ Plantilla</button></div><div class="flex"><button class="btn btnExportar" onclick="descargarHorario()">⬇ Descargar</button></div><div class="flex"><button class="btn btnGuardar" onclick="guardarHorario();alert('Guardado solo HORARIO')">💾 Guardar solo HORARIO</button><button class="btn btnBorrar" onclick="borrarHorario()">🗑 Borrar solo HORARIO</button></div><input id="fHorario" placeholder="Buscar horario... Ej: 17:00 A 01:00 / 445 / 08:00 A 16:00 / 309" oninput="renderHorario()"><div class="scroll"><table><thead><tr><th>HORARIO CAFAM</th><th>HORARIO GEO</th><th>ID</th><th>COLACION</th><th>TIEMPO EXTRA</th><th>VALIDACION</th><th>OBSERVACION</th><th></th></tr></thead><tbody id="tbHorario"></tbody></table></div><br><div class="flex"><button class="btn btnGuardar" onclick="addHorario()">+ Agregar otro abajo</button></div></div>
-<div id="p-quicker" class="card" style="display:none"><h3>3. QUICKER - SIN BOTONES DE DESCARGAR, SIN Q-W</h3><div class="inst"><b>Aquí NO hay descargar.</b> Solo subir, plantilla, guardar y borrar. Para descargar ve a 1. PLANIFICACION.<br><b>Plantilla QUICKER sin Q en adelante:</b> Solo trae <b>A-P</b>: CC, NOMBRE, PDV + HORARIO por día. <b>Ya NO traen Q-W.</b><br><b>Subir solo QUICKER:</b> Puedes subir la PLANTILLA-QUICKER que trae solo la hoja QUICKER, con fechas “lunes, 14 de diciembre de 2026” y encabezado C.C / NOMBRE. Si el HORARIO no está en HORARIO, la celda ID queda <b>amarilla SIN ID / SIN PLANIFICAR</b>.</div><br><div class="flex"><input type="file" id="fileQuicker" accept=".xlsx,.xls,.csv" onchange="loadQuickerSoloFile(this)" style="display:none"><button class="btn btnSubir" onclick="document.getElementById('fileQuicker').click()">📎 Subir solo QUICKER / Plantilla QUICKER</button></div><div class="flex"><button class="btn btnPlantilla" onclick="plantillaQuicker()">⬇ Plantilla</button></div><div class="flex"><button class="btn btnGuardar" onclick="guardarQuicker();alert('Guardado solo QUICKER')">💾 Guardar solo QUICKER</button><button class="btn btnBorrar" onclick="borrarQuicker()">🗑 Borrar solo QUICKER</button></div><input id="fQuicker" placeholder="Buscar CC, nombre o PDV..." oninput="renderQuicker()"><div class="scroll"><table><thead><tr id="thQuicker"></tr></thead><tbody id="tbQuicker"></tbody></table></div><br><div class="flex"><button class="btn btnGuardar" onclick="addQuicker()">+ Agregar otro abajo</button></div></div>
-<div id="p-geo" class="card" style="display:none"><h3>4. GEOVICTORIA - Es el mismo horario que HORARIO GEO + COLACION</h3><div class="inst"><b>Hoja Shifts:</b> ID = ID que usas en HORARIO. Hora de Inicio + Hora de Fin = HORARIO GEO. Minutos Colación = COLACION en HORARIO. Ej: Geo ID 309 = 08:00 - 16:00, colación 60. Geo ID 33 = 08:00 - 16:00, colación 0.<br>Primero sube aquí tu exportable GeoVictoria, luego en 2. HORARIO ya te valida y te busca el ID correcto.</div><br><div class="flex"><input type="file" id="fileGeo" accept=".xlsx,.xls,.csv" onchange="loadGeoFile(this)" style="display:none"><button class="btn btnSubir" onclick="document.getElementById('fileGeo').click()">📎 Subir Exportable GeoVictoria</button></div><div class="flex"><button class="btn btnPlantilla" onclick="plantillaGeo()">⬇ Plantilla</button></div><div class="flex"><button class="btn btnExportar" onclick="descargarGeo()">⬇ Descargar solo GEOVICTORIA</button></div><div class="flex"><button class="btn btnGuardar" onclick="guardarGeo();alert('Guardado solo GEOVICTORIA')">💾 Guardar solo GEOVICTORIA</button><button class="btn btnBorrar" onclick="borrarGeo()">🗑 Borrar solo GEOVICTORIA</button></div><br><div class="diag" id="diagGeo">Sube el exportable GeoVictoria (Shifts).</div><br><input id="fGeo" placeholder="Buscar ID, Hora Inicio, Hora Fin... Ej: 309 / 08:00 / colación 60" oninput="renderGeo()"><div class="scroll"><table><thead><tr><th>ID</th><th>Hora de Inicio</th><th>Hora Entrada Máx</th><th>Hora de Fin</th><th>Horas Trabajo</th><th>Tipo Colación</th><th>Minutos Colación</th><th>Inicio Colación</th><th>Fin Colación</th><th>Tipo de turno</th><th>Campo Personalizado</th><th>Estado</th><th></th></tr></thead><tbody id="tbGeo"></tbody></table></div><br><div class="flex"><button class="btn btnGuardar" onclick="addGeo()">+ Agregar otro abajo</button></div></div>
+html_content = r'''<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+  <title>MALLA · Planificación y Validación</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #1e293b;
+      --primary-hover: #0f172a;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.4;
+      width: 100%;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+    .badge-ver {
+      background: rgba(59, 130, 246, 0.25);
+      color: #93c5fd;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Layout container */
+    .container {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 14px 16px 28px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tabs button {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 9px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12.5px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tabs button:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .tabs button.on {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-header h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .card-desc {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Collapsible Instructions */
+    details.inst {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: #334155;
+    }
+    details.inst summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--primary);
+      user-select: none;
+    }
+    details.inst .inst-body {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      line-height: 1.5;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .kpi-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi.warn {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+    }
+    .kpi.warn .kpi-val { color: var(--warning); }
+    .kpi.ok {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+    }
+    .kpi.ok .kpi-val { color: var(--success); }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .toolbar-spacer { flex: 1 1 auto; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-alt); border-color: #94a3b8; }
+    .btnSubir {
+      background: var(--warning-bg);
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+    .btnSubir:hover { background: #fef3c7; }
+    .btnPlantilla {
+      background: var(--accent-soft);
+      color: #1d4ed8;
+      border-color: var(--accent-border);
+    }
+    .btnPlantilla:hover { background: #dbeafe; }
+    .btnExportar {
+      background: #1e293b;
+      color: #fff;
+      border-color: #1e293b;
+    }
+    .btnExportar:hover { background: #0f172a; }
+    .btnGuardar {
+      background: var(--success-bg);
+      color: #065f46;
+      border-color: var(--success-border);
+    }
+    .btnGuardar:hover { background: #d1fae5; }
+    .btnBorrar {
+      background: var(--danger-bg);
+      color: #991b1b;
+      border-color: var(--danger-border);
+    }
+    .btnBorrar:hover { background: #fee2e2; }
+    .btnDelRow {
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 5px;
+      background: transparent;
+      color: #94a3b8;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .btnDelRow:hover {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+    .btnMini {
+      margin-top: 4px;
+      background: var(--warning-bg);
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 4px 8px;
+      border-radius: 5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 11px;
+    }
+    .btnMini:hover { background: #fef3c7; }
+
+    /* Search & Inputs */
+    .search-box {
+      position: relative;
+      margin-bottom: 10px;
+      max-width: 420px;
+    }
+    input, select {
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      width: 100%;
+      font-size: 12.5px;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* Diagnostics Alert Box */
+    .diag-errors {
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: #78350f;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    /* Tables */
+    .scroll {
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      max-height: 62vh;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fff;
+    }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 9px 10px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      border-bottom: 2px solid #0f172a;
+    }
+    td {
+      border-bottom: 1px solid var(--border);
+      padding: 6px 8px;
+      white-space: nowrap;
+      vertical-align: middle;
+      font-size: 12.5px;
+    }
+    tbody tr:nth-child(even) td { background: #f8fafc; }
+    tbody tr:hover td { background: #eff6ff; }
+    tbody tr.nuevo td { background: #fffbeb !important; }
+
+    /* Frozen first column */
+    th.sticky-col, td.sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 5;
+      border-right: 1px solid var(--border);
+    }
+    th.sticky-col { z-index: 15; }
+    tbody tr td.sticky-col { background: #fff; }
+    tbody tr:nth-child(even) td.sticky-col { background: #f8fafc; }
+    tbody tr:hover td.sticky-col { background: #eff6ff; }
+
+    td input {
+      padding: 5px 7px;
+      font-size: 12px;
+      height: 30px;
+      margin: 0;
+      min-width: 72px;
+      border-color: #cbd5e1;
+    }
+    td input.horario { min-width: 130px; }
+    td input.obs { min-width: 170px; }
+    td.cedula input { font-size: 12.5px; font-weight: 700; min-width: 110px; }
+    td.nombre input { font-size: 12.5px; font-weight: 600; min-width: 210px; }
+
+    /* Status cells */
+    .alerta {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+      font-weight: 700;
+      text-align: center;
+      font-size: 11px;
+      padding: 3px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .sinid {
+      background: #fef3c7 !important;
+      color: #991b1b;
+      font-weight: 800;
+      text-align: center;
+    }
+    .sinid2 {
+      background: #fee2e2 !important;
+    }
+    .ok-pill {
+      background: var(--success-bg);
+      color: #065f46;
+      border: 1px solid var(--success-border);
+      font-weight: 600;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      white-space: normal;
+      line-height: 1.35;
+    }
+    .mal-pill {
+      background: var(--danger-bg);
+      color: #991b1b;
+      border: 1px solid var(--danger-border);
+      font-weight: 600;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      white-space: normal;
+      line-height: 1.35;
+    }
+    td.valid {
+      white-space: normal !important;
+      min-width: 240px;
+      max-width: 310px;
+    }
+
+    /* Custom Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 12px;
+      max-width: 420px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+    }
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 8px;
+    }
+    .modal-msg {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0 0 18px;
+      line-height: 1.5;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Toast notifications */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      max-width: 340px;
+      animation: slideIn 0.2s ease;
+    }
+    .toast.success { background: #065f46; }
+    .toast.error { background: #991b1b; }
+    @keyframes slideIn {
+      from { transform: translateY(10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .footer-actions {
+      margin-top: 12px;
+      display: flex;
+      justify-content: flex-start;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div>
+      <div class="brand-title">MALLA <span class="badge-ver">V17</span></div>
+      <div class="brand-sub">Planificación, Homologación de Horarios y Validación GeoVictoria</div>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button id="t-hoja1" class="on" onclick="show('hoja1')">1. Planificación</button>
+    <button id="t-horario" onclick="show('horario')">2. Horario</button>
+    <button id="t-quicker" onclick="show('quicker')">3. Quicker</button>
+    <button id="t-geo" onclick="show('geo')">4. GeoVictoria</button>
+  </div>
+
+  <!-- 1. PLANIFICACION -->
+  <div id="p-hoja1" class="card">
+    <div class="card-header">
+      <div>
+        <h3>1. Planificación — Hoja1</h3>
+        <p class="card-desc">Vista consolidada de CC y días (solo número). Las celdas sin coincidencia en Horario quedan marcadas en amarillo.</p>
+      </div>
+    </div>
+
+    <details class="inst">
+      <summary>Ver instrucciones de uso</summary>
+      <div class="inst-body">
+        <b>Fecha solo número:</b> Si en QUICKER dice 14/12/2026, aquí solo sale <b>14</b>. Columnas: CC | 14 | 15 | 16...<br>
+        <b>SIN ID = SIN PLANIFICAR:</b> Si el horario no existe en la pestaña HORARIO, la celda queda vacía/marcada en amarillo. Ya no se inventa ID.<br>
+        <b>Descarga:</b> Solo se descarga la hoja PLANIFICACION con CC y días numéricos.
+      </div>
+    </details>
+
+    <div class="kpi-grid" id="kpiHoja1"></div>
+
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <input type="file" id="fileMalla1" accept=".xlsx,.xls,.csv" onchange="loadMallaFile(this)" style="display:none">
+        <button class="btn btnSubir" onclick="document.getElementById('fileMalla1').click()">📎 Subir Malla o QUICKER</button>
+        <button class="btn btnExportar" onclick="descargarSoloHoja1()">⬇ Descargar Planificación</button>
+      </div>
+      <div class="toolbar-spacer"></div>
+      <div class="toolbar-group">
+        <button class="btn btnGuardar" onclick="guardarTodo();toast('Todos los datos fueron guardados','success')">💾 Guardar TODO</button>
+        <button class="btn btnBorrar" onclick="borrarTodo()">🗑 Borrar TODO</button>
+      </div>
+    </div>
+
+    <div class="diag-errors" id="diagErrores" style="display:none"></div>
+
+    <div class="search-box">
+      <input id="fHoja1" placeholder="Buscar por CC..." oninput="renderHoja1()">
+    </div>
+
+    <div class="scroll">
+      <table>
+        <thead><tr id="thHoja1"></tr></thead>
+        <tbody id="tbHoja1"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 2. HORARIO -->
+  <div id="p-horario" class="card" style="display:none">
+    <div class="card-header">
+      <div>
+        <h3>2. Horario — Validación automática y observaciones</h3>
+        <p class="card-desc">Cruza Horario CAFAM, GEO, ID, colación y tiempo extra contra los turnos de GeoVictoria.</p>
+      </div>
+    </div>
+
+    <details class="inst">
+      <summary>Ver instrucciones de uso</summary>
+      <div class="inst-body">
+        <b>VALIDACIÓN automática:</b> Se calcula sola al modificar CAFAM, GEO, ID, COLACIÓN o EXTRA (es solo lectura).<br>
+        <b>OBSERVACIÓN modificable:</b> Puedes escribir notas manuales en la columna G; se guardan y se exportan.<br>
+        <b>ID por HORARIO + COLACIÓN:</b> Blanco = 0, 60 = busca turno Geo con colación 60 (ej. 08:00 a 16:00 + 60 → ID 309).
+      </div>
+    </details>
+
+    <div class="kpi-grid" id="kpiHorario"></div>
+
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <input type="file" id="fileHorario" accept=".xlsx,.xls,.csv" onchange="loadHorarioFile(this)" style="display:none">
+        <button class="btn btnSubir" onclick="document.getElementById('fileHorario').click()">📎 Subir Horario</button>
+        <button class="btn btnPlantilla" onclick="plantillaHorario()">⬇ Plantilla</button>
+        <button class="btn btnExportar" onclick="descargarHorario()">⬇ Descargar Horario</button>
+      </div>
+      <div class="toolbar-spacer"></div>
+      <div class="toolbar-group">
+        <button class="btn btnGuardar" onclick="guardarHorario();toast('Horario guardado','success')">💾 Guardar Horario</button>
+        <button class="btn btnBorrar" onclick="borrarHorario()">🗑 Borrar Horario</button>
+      </div>
+    </div>
+
+    <div class="search-box">
+      <input id="fHorario" placeholder="Buscar horario CAFAM, GEO, ID u observación..." oninput="renderHorario()">
+    </div>
+
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th class="sticky-col">HORARIO CAFAM</th>
+            <th>HORARIO GEO</th>
+            <th>ID</th>
+            <th>COLACIÓN</th>
+            <th>TIEMPO EXTRA</th>
+            <th>VALIDACIÓN</th>
+            <th>OBSERVACIÓN</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tbHorario"></tbody>
+      </table>
+    </div>
+
+    <div class="footer-actions">
+      <button class="btn btnGuardar" onclick="addHorario()">+ Agregar fila</button>
+    </div>
+  </div>
+
+  <!-- 3. QUICKER -->
+  <div id="p-quicker" class="card" style="display:none">
+    <div class="card-header">
+      <div>
+        <h3>3. Quicker — Turnos por colaborador</h3>
+        <p class="card-desc">Gestiona PDV y horario diario por cédula. Para descargar el consolidado ve a 1. Planificación.</p>
+      </div>
+    </div>
+
+    <details class="inst">
+      <summary>Ver instrucciones de uso</summary>
+      <div class="inst-body">
+        <b>Plantilla QUICKER:</b> Solo trae columnas A–P (CC, NOMBRE, PDV y HORARIO por día). Sin columnas Q–W.<br>
+        <b>Alertas automáticas:</b> Si un horario no existe en la pestaña HORARIO, su celda ID aparece en amarillo como <b>SIN ID</b>.
+      </div>
+    </details>
+
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <input type="file" id="fileQuicker" accept=".xlsx,.xls,.csv" onchange="loadQuickerSoloFile(this)" style="display:none">
+        <button class="btn btnSubir" onclick="document.getElementById('fileQuicker').click()">📎 Subir QUICKER / Plantilla</button>
+        <button class="btn btnPlantilla" onclick="plantillaQuicker()">⬇ Plantilla</button>
+      </div>
+      <div class="toolbar-spacer"></div>
+      <div class="toolbar-group">
+        <button class="btn btnGuardar" onclick="guardarQuicker();toast('Quicker guardado','success')">💾 Guardar Quicker</button>
+        <button class="btn btnBorrar" onclick="borrarQuicker()">🗑 Borrar Quicker</button>
+      </div>
+    </div>
+
+    <div class="search-box">
+      <input id="fQuicker" placeholder="Buscar CC, nombre o PDV..." oninput="renderQuicker()">
+    </div>
+
+    <div class="scroll">
+      <table>
+        <thead><tr id="thQuicker"></tr></thead>
+        <tbody id="tbQuicker"></tbody>
+      </table>
+    </div>
+
+    <div class="footer-actions">
+      <button class="btn btnGuardar" onclick="addQuicker()">+ Agregar colaborador</button>
+    </div>
+  </div>
+
+  <!-- 4. GEOVICTORIA -->
+  <div id="p-geo" class="card" style="display:none">
+    <div class="card-header">
+      <div>
+        <h3>4. GeoVictoria — Turnos (Shifts)</h3>
+        <p class="card-desc">Base de referencia de turnos oficiales de GeoVictoria con hora de inicio, fin y minutos de colación.</p>
+      </div>
+    </div>
+
+    <details class="inst">
+      <summary>Ver instrucciones de uso</summary>
+      <div class="inst-body">
+        <b>Hoja Shifts:</b> Primero sube aquí tu exportable GeoVictoria. En 2. HORARIO se validará el ID exacto combinando hora de inicio, hora de fin y minutos de colación.
+      </div>
+    </details>
+
+    <div class="kpi-grid" id="kpiGeo"></div>
+
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <input type="file" id="fileGeo" accept=".xlsx,.xls,.csv" onchange="loadGeoFile(this)" style="display:none">
+        <button class="btn btnSubir" onclick="document.getElementById('fileGeo').click()">📎 Subir Exportable GeoVictoria</button>
+        <button class="btn btnPlantilla" onclick="plantillaGeo()">⬇ Plantilla</button>
+        <button class="btn btnExportar" onclick="descargarGeo()">⬇ Descargar GeoVictoria</button>
+      </div>
+      <div class="toolbar-spacer"></div>
+      <div class="toolbar-group">
+        <button class="btn btnGuardar" onclick="guardarGeo();toast('GeoVictoria guardado','success')">💾 Guardar GeoVictoria</button>
+        <button class="btn btnBorrar" onclick="borrarGeo()">🗑 Borrar GeoVictoria</button>
+      </div>
+    </div>
+
+    <div class="search-box">
+      <input id="fGeo" placeholder="Buscar ID, hora inicio, hora fin o estado..." oninput="renderGeo()">
+    </div>
+
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th class="sticky-col">ID</th>
+            <th>Hora de Inicio</th>
+            <th>Entrada Máx</th>
+            <th>Hora de Fin</th>
+            <th>Horas Trabajo</th>
+            <th>Tipo Colación</th>
+            <th>Minutos Colación</th>
+            <th>Inicio Colación</th>
+            <th>Fin Colación</th>
+            <th>Tipo de turno</th>
+            <th>Campo Personalizado</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tbGeo"></tbody>
+      </table>
+    </div>
+
+    <div class="footer-actions">
+      <button class="btn btnGuardar" onclick="addGeo()">+ Agregar turno</button>
+    </div>
+  </div>
+</div>
+
+<!-- Custom In-Page Confirmation Modal -->
+<div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <h4 class="modal-title" id="modalTitle">Confirmar acción</h4>
+    <p class="modal-msg" id="modalMsg">¿Deseas continuar?</p>
+    <div class="modal-actions">
+      <button class="btn" id="modalCancel">Cancelar</button>
+      <button class="btn btnExportar" id="modalOk">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
 <script>
-let dias=[{fecha:"2026-12-14",dia:14,letra:"Q"},{fecha:"2026-12-15",dia:15,letra:"R"},{fecha:"2026-12-16",dia:16,letra:"S"},{fecha:"2026-12-17",dia:17,letra:"T"},{fecha:"2026-12-18",dia:18,letra:"U"},{fecha:"2026-12-19",dia:19,letra:"V"},{fecha:"2026-12-20",dia:20,letra:"W"}];
-let horarioTabla=[{cafam:"06:00 A 13:00",geo:"06:00 A 13:00",id:315,colacion:0,extra:0,obs:""},{cafam:"09:00 A 17:00",geo:"09:00 A 17:00",id:297,colacion:60,extra:0,obs:""},{cafam:"10:00 A 18:00",geo:"10:00 A 18:00",id:300,colacion:60,extra:0,obs:""},{cafam:"10:00 A 20:00",geo:"10:00 A 18:00",id:300,colacion:60,extra:2,obs:""},{cafam:"13:00 A 22:00",geo:"13:00 A 21:00",id:77,colacion:60,extra:1,obs:""},{cafam:"13:00 A 23:00",geo:"13:00 A 21:00",id:77,colacion:60,extra:2,obs:""},{cafam:"17:00 A 01:00",geo:"17:00 A 00:00",id:445,colacion:0,extra:1,obs:""},{cafam:"TARDE",geo:"15:00 A 22:30",id:451,colacion:0,extra:0,obs:""},{cafam:"DESCANSO",geo:"",id:-1,colacion:0,extra:0,obs:""},{cafam:"PENDIENTE",geo:"08:00 A 16:00",id:-2,colacion:0,extra:0,obs:""},{cafam:"DISPONIBLE",geo:"08:00 A 16:00",id:-1,colacion:0,extra:0,obs:""},{cafam:"RESTRICCIONES",geo:"08:00 A 16:00",id:-1,colacion:0,extra:0,obs:""}];
-function nuevoDia(){let o={};dias.forEach(d=>{o[d.fecha]={pdv:"",horario:""}});return o;}
-let quicker=[{cc:"1152212174",nombre:"GABRIEL ALEJANDRO AVENDAÑO GONZALEZ",dias:Object.assign(nuevoDia(),{"2026-12-14":{pdv:"BELLO",horario:"DESCANSO"},"2026-12-15":{pdv:"BELLO",horario:"10:30 A 20:00"},"2026-12-16":{pdv:"BELLO",horario:"09:30 A 20:00"}}),nuevo:false},{cc:"1036665061",nombre:"SEBASTIAN AGUDELO OSORIO",dias:Object.assign(nuevoDia(),{"2026-12-16":{pdv:"OVIEDO",horario:"13:00 A 21:00"}}),nuevo:false}];
-let geoTabla=[{id:309,inicio:"08:00",entradaMax:"",fin:"16:00",horasTrabajo:"",tipoCol:"Colación Libre",minCol:60,inicioCol:"",finCol:"",tipoTurno:"Turno fijo",campo:"",estado:"Activado"},{id:33,inicio:"08:00",entradaMax:"",fin:"16:00",horasTrabajo:"",tipoCol:"Sin Colación",minCol:0,inicioCol:"",finCol:"",tipoTurno:"Turno fijo",campo:"",estado:"Activado"},{id:445,inicio:"17:00",entradaMax:"",fin:"00:00",horasTrabajo:"",tipoCol:"Sin Colación",minCol:0,inicioCol:"",finCol:"",tipoTurno:"Turno fijo",campo:"",estado:"Activado"},{id:451,inicio:"15:00",entradaMax:"",fin:"22:30",horasTrabajo:"",tipoCol:"Sin Colación",minCol:0,inicioCol:"",finCol:"",tipoTurno:"Turno fijo",campo:"",estado:"Activado"}];
-let erroresMsg="";
-function guardarHorario(){try{localStorage.setItem('MALLA_V16_HORARIO',JSON.stringify(horarioTabla));}catch(e){}}
-function guardarQuicker(){try{localStorage.setItem('MALLA_V16_QUICKER',JSON.stringify({dias:dias,quicker:quicker}));}catch(e){}}
-function guardarGeo(){try{localStorage.setItem('MALLA_V16_GEO',JSON.stringify(geoTabla));}catch(e){}}
-function guardarTodo(){guardarHorario();guardarQuicker();guardarGeo();}
-function borrarHorario(){if(!confirm('¿Borrar SOLO HORARIO?'))return;localStorage.removeItem('MALLA_V16_HORARIO');horarioTabla=[{cafam:"10:00 A 20:00",geo:"10:00 A 18:00",id:300,colacion:60,extra:2,obs:""},{cafam:"DESCANSO",geo:"",id:-1,colacion:0,extra:0,obs:""}];renderHorario();renderQuicker();renderHoja1();}
-function borrarQuicker(){if(!confirm('¿Borrar SOLO QUICKER?'))return;localStorage.removeItem('MALLA_V16_QUICKER');quicker=[];renderQuicker();renderHoja1();}
-function borrarGeo(){if(!confirm('¿Borrar SOLO GEOVICTORIA?'))return;localStorage.removeItem('MALLA_V16_GEO');geoTabla=[];renderGeo();renderHoja1();renderHorario();}
-function borrarTodo(){if(!confirm('¿Borrar TODO?'))return;localStorage.removeItem('MALLA_V16_HORARIO');localStorage.removeItem('MALLA_V16_QUICKER');localStorage.removeItem('MALLA_V16_GEO');horarioTabla=[];quicker=[];geoTabla=[];renderHorario();renderQuicker();renderHoja1();renderGeo();}
-function cargarTodo(){try{let h=localStorage.getItem('MALLA_V16_HORARIO');if(h){let o=JSON.parse(h);if(o&&o.length)horarioTabla=o;}let q=localStorage.getItem('MALLA_V16_QUICKER');if(q){let o=JSON.parse(q);if(o&&o.quicker&&o.quicker.length){quicker=o.quicker;if(o.dias&&o.dias.length){let dd=o.dias.filter(x=>x&&x.fecha&&!isNaN(Number(x.dia)));if(dd.length) dias=dd;}}}let g=localStorage.getItem('MALLA_V16_GEO');if(g){let o=JSON.parse(g);if(o&&o.length)geoTabla=o;}}catch(e){}}
+// --- Custom UI helpers (modal + toast) ---
+let _modalCallback = null;
+function abrirConfirm(titulo, mensaje, onConfirm, labelOk = "Confirmar", esPeligro = false) {
+  document.getElementById("modalTitle").textContent = titulo;
+  document.getElementById("modalMsg").textContent = mensaje;
+  const btnOk = document.getElementById("modalOk");
+  btnOk.textContent = labelOk;
+  btnOk.className = esPeligro ? "btn btnBorrar" : "btn btnExportar";
+  _modalCallback = onConfirm;
+  document.getElementById("confirmModal").classList.add("open");
+}
+function cerrarConfirm() {
+  document.getElementById("confirmModal").classList.remove("open");
+  _modalCallback = null;
+}
+document.getElementById("modalCancel").onclick = cerrarConfirm;
+document.getElementById("modalOk").onclick = () => {
+  const cb = _modalCallback;
+  cerrarConfirm();
+  if (typeof cb === "function") cb();
+};
+document.getElementById("confirmModal").addEventListener("click", (e) => {
+  if (e.target.id === "confirmModal") cerrarConfirm();
+});
+
+function toast(msg, tipo = "info") {
+  const c = document.getElementById("toastContainer");
+  const el = document.createElement("div");
+  el.className = "toast " + tipo;
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = "0";
+    el.style.transition = "opacity 0.25s ease";
+    setTimeout(() => el.remove(), 250);
+  }, 3200);
+}
+
+// --- Data & State ---
+let dias = [
+  { fecha: "2026-12-14", dia: 14, letra: "Q" },
+  { fecha: "2026-12-15", dia: 15, letra: "R" },
+  { fecha: "2026-12-16", dia: 16, letra: "S" },
+  { fecha: "2026-12-17", dia: 17, letra: "T" },
+  { fecha: "2026-12-18", dia: 18, letra: "U" },
+  { fecha: "2026-12-19", dia: 19, letra: "V" },
+  { fecha: "2026-12-20", dia: 20, letra: "W" }
+];
+let horarioTabla = [
+  { cafam: "06:00 A 13:00", geo: "06:00 A 13:00", id: 315, colacion: 0, extra: 0, obs: "" },
+  { cafam: "09:00 A 17:00", geo: "09:00 A 17:00", id: 297, colacion: 60, extra: 0, obs: "" },
+  { cafam: "10:00 A 18:00", geo: "10:00 A 18:00", id: 300, colacion: 60, extra: 0, obs: "" },
+  { cafam: "10:00 A 20:00", geo: "10:00 A 18:00", id: 300, colacion: 60, extra: 2, obs: "" },
+  { cafam: "13:00 A 22:00", geo: "13:00 A 21:00", id: 77, colacion: 60, extra: 1, obs: "" },
+  { cafam: "13:00 A 23:00", geo: "13:00 A 21:00", id: 77, colacion: 60, extra: 2, obs: "" },
+  { cafam: "17:00 A 01:00", geo: "17:00 A 00:00", id: 445, colacion: 0, extra: 1, obs: "" },
+  { cafam: "TARDE", geo: "15:00 A 22:30", id: 451, colacion: 0, extra: 0, obs: "" },
+  { cafam: "DESCANSO", geo: "", id: -1, colacion: 0, extra: 0, obs: "" },
+  { cafam: "PENDIENTE", geo: "08:00 A 16:00", id: -2, colacion: 0, extra: 0, obs: "" },
+  { cafam: "DISPONIBLE", geo: "08:00 A 16:00", id: -1, colacion: 0, extra: 0, obs: "" },
+  { cafam: "RESTRICCIONES", geo: "08:00 A 16:00", id: -1, colacion: 0, extra: 0, obs: "" }
+];
+function nuevoDia() {
+  let o = {};
+  dias.forEach(d => { o[d.fecha] = { pdv: "", horario: "" }; });
+  return o;
+}
+let quicker = [
+  {
+    cc: "1152212174",
+    nombre: "GABRIEL ALEJANDRO AVENDAÑO GONZALEZ",
+    dias: Object.assign(nuevoDia(), {
+      "2026-12-14": { pdv: "BELLO", horario: "DESCANSO" },
+      "2026-12-15": { pdv: "BELLO", horario: "10:30 A 20:00" },
+      "2026-12-16": { pdv: "BELLO", horario: "09:30 A 20:00" }
+    }),
+    nuevo: false
+  },
+  {
+    cc: "1036665061",
+    nombre: "SEBASTIAN AGUDELO OSORIO",
+    dias: Object.assign(nuevoDia(), {
+      "2026-12-16": { pdv: "OVIEDO", horario: "13:00 A 21:00" }
+    }),
+    nuevo: false
+  }
+];
+let geoTabla = [
+  { id: 309, inicio: "08:00", entradaMax: "", fin: "16:00", horasTrabajo: "", tipoCol: "Colación Libre", minCol: 60, inicioCol: "", finCol: "", tipoTurno: "Turno fijo", campo: "", estado: "Activado" },
+  { id: 33, inicio: "08:00", entradaMax: "", fin: "16:00", horasTrabajo: "", tipoCol: "Sin Colación", minCol: 0, inicioCol: "", finCol: "", tipoTurno: "Turno fijo", campo: "", estado: "Activado" },
+  { id: 445, inicio: "17:00", entradaMax: "", fin: "00:00", horasTrabajo: "", tipoCol: "Sin Colación", minCol: 0, inicioCol: "", finCol: "", tipoTurno: "Turno fijo", campo: "", estado: "Activado" },
+  { id: 451, inicio: "15:00", entradaMax: "", fin: "22:30", horasTrabajo: "", tipoCol: "Sin Colación", minCol: 0, inicioCol: "", finCol: "", tipoTurno: "Turno fijo", campo: "", estado: "Activado" }
+];
+let erroresMsg = "";
+
+// --- Storage ---
+function guardarHorario() { try { localStorage.setItem('MALLA_V16_HORARIO', JSON.stringify(horarioTabla)); } catch (e) {} }
+function guardarQuicker() { try { localStorage.setItem('MALLA_V16_QUICKER', JSON.stringify({ dias: dias, quicker: quicker })); } catch (e) {} }
+function guardarGeo() { try { localStorage.setItem('MALLA_V16_GEO', JSON.stringify(geoTabla)); } catch (e) {} }
+function guardarTodo() { guardarHorario(); guardarQuicker(); guardarGeo(); }
+
+function borrarHorario() {
+  abrirConfirm("Borrar Horario", "¿Deseas borrar únicamente los datos de la pestaña HORARIO?", () => {
+    localStorage.removeItem('MALLA_V16_HORARIO');
+    horarioTabla = [
+      { cafam: "10:00 A 20:00", geo: "10:00 A 18:00", id: 300, colacion: 60, extra: 2, obs: "" },
+      { cafam: "DESCANSO", geo: "", id: -1, colacion: 0, extra: 0, obs: "" }
+    ];
+    renderHorario(); renderQuicker(); renderHoja1();
+    toast("Tabla HORARIO reiniciada", "success");
+  }, "Sí, borrar", true);
+}
+function borrarQuicker() {
+  abrirConfirm("Borrar Quicker", "¿Deseas borrar únicamente los colaboradores cargados en QUICKER?", () => {
+    localStorage.removeItem('MALLA_V16_QUICKER');
+    quicker = [];
+    renderQuicker(); renderHoja1();
+    toast("Tabla QUICKER borrada", "success");
+  }, "Sí, borrar", true);
+}
+function borrarGeo() {
+  abrirConfirm("Borrar GeoVictoria", "¿Deseas borrar únicamente los turnos de GEOVICTORIA?", () => {
+    localStorage.removeItem('MALLA_V16_GEO');
+    geoTabla = [];
+    renderGeo(); renderHoja1(); renderHorario();
+    toast("Tabla GEOVICTORIA borrada", "success");
+  }, "Sí, borrar", true);
+}
+function borrarTodo() {
+  abrirConfirm("Borrar TODO", "Esta acción eliminará Horario, Quicker y GeoVictoria guardados en el navegador. ¿Continuar?", () => {
+    localStorage.removeItem('MALLA_V16_HORARIO');
+    localStorage.removeItem('MALLA_V16_QUICKER');
+    localStorage.removeItem('MALLA_V16_GEO');
+    horarioTabla = []; quicker = []; geoTabla = [];
+    renderHorario(); renderQuicker(); renderHoja1(); renderGeo();
+    toast("Se borraron todos los datos", "success");
+  }, "Sí, borrar todo", true);
+}
+
+function cargarTodo() {
+  try {
+    let h = localStorage.getItem('MALLA_V16_HORARIO');
+    if (h) { let o = JSON.parse(h); if (o && o.length) horarioTabla = o; }
+    let q = localStorage.getItem('MALLA_V16_QUICKER');
+    if (q) {
+      let o = JSON.parse(q);
+      if (o && o.quicker && o.quicker.length) {
+        quicker = o.quicker;
+        if (o.dias && o.dias.length) {
+          let dd = o.dias.filter(x => x && x.fecha && !isNaN(Number(x.dia)));
+          if (dd.length) dias = dd;
+        }
+      }
+    }
+    let g = localStorage.getItem('MALLA_V16_GEO');
+    if (g) { let o = JSON.parse(g); if (o && o.length) geoTabla = o; }
+  } catch (e) {}
+}
 cargarTodo();
-function show(id){["hoja1","horario","quicker","geo"].forEach(k=>{document.getElementById("p-"+k).style.display=k===id?"block":"none";document.getElementById("t-"+k).classList.toggle("on",k===id)});if(id==="hoja1")renderHoja1();if(id==="horario")renderHorario();if(id==="quicker")renderQuicker();if(id==="geo")renderGeo();}
-function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
-function normTxt(s){return String(s||"").toLowerCase().trim().replace(/_/g," ").replace(/\s+/g," ").replace(/\./g,"").replace(/ /g,"");}
-function normHorario(s){return String(s||"").trim().toUpperCase().replace(/\s+/g," ")}
-function esError(v){let s=String(v||"").trim().toUpperCase();return s==="#N/A"||s==="#REF!"||s==="#VALUE!"||s==="#NAME?"||s==="#DIV/0!";}
-function fmtFecha(v){if(v==null||v==="")return "";if(v instanceof Date&&!isNaN(v.getTime()))return v.getFullYear()+"-"+String(v.getMonth()+1).padStart(2,"0")+"-"+String(v.getDate()).padStart(2,"0");if(typeof v==="number"&&v>40000&&v<60000){let d=new Date(Math.round((v-25569)*86400*1000));return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");}let s=String(v).trim();if(esError(s))return "";let m=s.match(/(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];m=s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");m=s.match(/(\d{1,2})-(\d{1,2})-(\d{4})/);if(m)return m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");let meses={enero:"01",febrero:"02",marzo:"03",abril:"04",mayo:"05",junio:"06",julio:"07",agosto:"08",septiembre:"09",setiembre:"09",octubre:"10",noviembre:"11",diciembre:"12"};let ml=s.toLowerCase().match(/(\d{1,2})\s+de\s+([a-zá]+)\s+de\s+(\d{4})/);if(ml&&meses[ml[2]]){return ml[3]+"-"+meses[ml[2]]+"-"+ml[1].padStart(2,"0");}let ml2=s.toLowerCase().match(/(\d{1,2})\s+([a-zá]+)\s+(\d{4})/);if(ml2&&meses[ml2[2]]){return ml2[3]+"-"+meses[ml2[2]]+"-"+ml2[1].padStart(2,"0");}return "";}
-function fmtCorto(fecha){if(!fecha)return "";let p=String(fecha).split("-");if(p.length!==3)return String(fecha);return Number(p[2])+"/"+Number(p[1]);}
-function diaDeFecha(fecha){if(!fecha)return NaN;let p=String(fecha).split("-");if(p.length!==3)return NaN;return Number(p[2]);}
-function fmtHoraCorta(v){if(v==null||v==="")return "";if(v instanceof Date)return String(v.getHours()).padStart(2,"0")+":"+String(v.getMinutes()).padStart(2,"0");if(typeof v==="number"&&v<=1){let m=Math.round(v*1440);return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");}let s=String(v).trim();let m=s.match(/(\d{1,2}):(\d{2})/);if(m)return m[1].padStart(2,"0")+":"+m[2];return s;}
-function normHora(h){let s=fmtHoraCorta(h);if(!s)return "";let p=s.split(":");return String(Number(p[0])).padStart(2,"0")+":"+p[1];}
-function normColacion(v){if(v==null||v==="")return 0;let n=Number(String(v).replace(",","."));return isNaN(n)?0:n;}
-function toMinHorario(s){if(!s)return null;let m=String(s).match(/(\d{1,2}):(\d{2})/);if(!m)return null;return Number(m[1])*60+Number(m[2]);}
-function parseHorarioRango(h){let s=String(h||"");let ms=s.match(/(\d{1,2}):(\d{2})/g);if(!ms||ms.length<2)return null;let ini=toMinHorario(ms[0]);let fin=toMinHorario(ms[1]);if(ini===null||fin===null)return null;return {ini:ini,fin:fin};}
-function aproxMediaHora(diffMin){if(diffMin<21)return 0;let h=Math.floor(diffMin/60);let rest=diffMin%60;return h+(rest>=50?1:rest>=21?0.5:0);}
-function extraEsperado(r){let c=parseHorarioRango(r.cafam);let g=parseHorarioRango(r.geo||"");if(!c||!g)return null;let finC=c.fin;let finG=g.fin;let iniC=c.ini;if(finC<iniC)finC+=1440;if(finG<iniC)finG+=1440;let diff=finC-finG;if(diff<0)diff=0;return aproxMediaHora(diff);}
-function buscarGeoPorId(id){let s=String(id==null?"":id).trim();if(!s)return null;return geoTabla.find(x=>String(x.id).trim()===s)||null;}
-function buscarGeoPorHorario(geo,colacion){let g=parseHorarioRango(geo||"");if(!g)return null;let col=normColacion(colacion);let exactos=geoTabla.filter(x=>{let ini=toMinHorario(x.inicio);let fin=toMinHorario(x.fin);if(ini===null||fin===null)return false;let ggFin=g.fin;let ggIni=g.ini;let f2=fin;if(f2<ini)f2+=1440;if(ggFin<ggIni)ggFin+=1440;if(ini!==ggIni||f2!==ggFin)return false;return normColacion(x.minCol)===col;});if(exactos.length)return exactos[0];return null;}
-function idCorrectoParaGeo(geo,colacion){let row=buscarGeoPorHorario(geo,colacion);return row?String(row.id):"";}
-function idPosibleParaFila(r){let col=r.colacion;let geo=(r.geo||"").trim();if(geo){let id=idCorrectoParaGeo(geo,col);if(id)return {id:id,por:"GEO "+geo+" + colación "+normColacion(col)};}let cafam=(r.cafam||"").trim();if(cafam&&parseHorarioRango(cafam)){let id=idCorrectoParaGeo(cafam,col);if(id)return {id:id,por:"CAFAM "+cafam+" + colación "+normColacion(col)};}return null;}
-function validacionHorario(r){let c=parseHorarioRango(r.cafam);let g=parseHorarioRango(r.geo||"");if(!c&&!g)return {txt:"Llena CAFAM y GEO",ok:false,correcto:""};if(c&&!g){let posible=idPosibleParaFila(r);if(posible)return {txt:"⚠ GEO VACIO - Llena GEO. Posible ID por CAFAM + colación "+normColacion(r.colacion)+": "+posible.id,ok:false,correcto:posible.id};return {txt:"⚠ GEO VACIO - Llena HORARIO GEO. No hay GeoVictoria para CAFAM "+r.cafam+" + colación "+normColacion(r.colacion),ok:false,correcto:""};}if(c&&g&&c.ini!==g.ini)return {txt:"⚠ INICIO NO COINCIDE CON GEO",ok:false,correcto:""};let esp=extraEsperado(r);if(esp!==null){let actual=Number(String(r.extra==null?"":r.extra).replace(",","."));if(isNaN(actual))return {txt:"⚠ REVISAR EXTRA: debe ser "+esp,ok:false,correcto:""};if(actual!==esp)return {txt:"⚠ REVISAR EXTRA: debe ser "+esp,ok:false,correcto:""};}if(!geoTabla.length)return {txt:"✅ OK - Sin GeoVictoria",ok:true,correcto:""};let idStr=String(r.id==null?"":r.id).trim();let col=normColacion(r.colacion);let correcto=idCorrectoParaGeo(r.geo,col);if(!idStr){if(correcto)return {txt:"⚠ SIN ID - ID correcto es "+correcto+" por GEO "+r.geo+" + colación "+col,ok:false,correcto:correcto};return {txt:"⚠ SIN ID - No hay GeoVictoria para "+r.geo+" + colación "+col,ok:false,correcto:""};}let geoRow=buscarGeoPorId(idStr);if(!geoRow){if(correcto)return {txt:"⚠ ID "+idStr+" NO COINCIDE, ID correcto es "+correcto+" por GEO "+r.geo+" + colación "+col,ok:false,correcto:correcto};return {txt:"⚠ ID "+idStr+" NO ESTA EN GEOVICTORIA",ok:false,correcto:""};}let geoIni=normHora(geoRow.inicio);let geoFin=normHora(geoRow.fin);let ms=String(r.geo).match(/(\d{1,2}):(\d{2})/g);let geoIni2=ms?normHora(ms[0]):"";let geoFin2=ms&&ms[1]?normHora(ms[1]):"";if(geoIni!==geoIni2||geoFin!==geoFin2){if(correcto)return {txt:"⚠ ID "+idStr+" NO COINCIDE, ID correcto es "+correcto+" (Geo "+geoIni+" - "+geoFin+")",ok:false,correcto:correcto};return {txt:"⚠ ID "+idStr+" NO COINCIDE CON GEOVICTORIA: Geo es "+geoIni+" - "+geoFin,ok:false,correcto:""};}let geoCol=normColacion(geoRow.minCol);if(geoCol!==col){if(correcto)return {txt:"⚠ ID "+idStr+" NO COINCIDE POR COLACION: Geo "+idStr+" tiene colación "+geoCol+", tú tienes "+col+". ID correcto es "+correcto,ok:false,correcto:correcto};return {txt:"⚠ ID "+idStr+" NO COINCIDE POR COLACION: Geo tiene "+geoCol+", tú tienes "+col,ok:false,correcto:""};}return {txt:"✅ OK - ID "+idStr+" = Geo "+geoIni+" - "+geoFin+" + colación "+col,ok:true,correcto:idStr};}
-function usarIdCorrecto(i){let r=horarioTabla[i];if(!r)return;let v=validacionHorario(r);if(!v.correcto){alert("No hay ID correcto para "+(r.geo||r.cafam)+" + colación "+normColacion(r.colacion));return;}if(!String(r.geo||"").trim()&&r.cafam){r.geo=r.cafam;}r.id=v.correcto;guardarHorario();renderHorario();renderQuicker();renderHoja1();alert("ID corregido a "+v.correcto+" para GEO "+r.geo+" + colación "+normColacion(r.colacion));}
-function autocompletarId(i){let r=horarioTabla[i];if(!r)return;let idStr=String(r.id==null?"":r.id).trim();if(idStr)return;let posible=idPosibleParaFila(r);if(posible){if(!String(r.geo||"").trim()&&r.cafam&&parseHorarioRango(r.cafam)){r.geo=r.cafam;}r.id=posible.id;guardarHorario();}}
-function sugerirId(hor){let h=normHorario(hor);let partes=h.split("A");if(partes.length<2)return "";let inicio=partes[0].trim();let grupo=horarioTabla.find(x=>normHorario(x.cafam).startsWith(inicio));if(grupo)return grupo.id;return "";}
-function readFile(f,cb){let r=new FileReader();r.onload=e=>{let wb=XLSX.read(new Uint8Array(e.target.result),{type:"array",cellDates:true});cb(wb)};r.readAsArrayBuffer(f)}
-function sheetRows(wb,n){let ws=wb.Sheets[n];if(!ws)return [];return XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:""})}
-function buscarHorario(hor){let h=normHorario(hor);if(!h||esError(h))return null;return horarioTabla.find(x=>normHorario(x.cafam)===h)||null;}
-function idDeHorario(hor){let b=buscarHorario(hor);return b?b.id:"";}
-function alertaHorario(hor){if(!hor||esError(hor))return hor?"HORARIO CON ERROR":"";return buscarHorario(hor)?"":"SIN PLANIFICAR - SIN ID";}
-function idQW(r){let out=[];dias.forEach(d=>{let dd=r.dias[d.fecha]||{horario:""};out.push(idDeHorario(dd.horario));});return out;}
-function limpiarHorarioTabla(){let corregidos=[];horarioTabla.forEach(r=>{if(r.geo2!==undefined){if(esError(r.geo2)){corregidos.push(r.cafam+" C duplicada #N/A borrada");}delete r.geo2;}if(esError(r.geo)){r.geo="";}if(esError(r.cafam)){r.cafam="";}if(r.horas!==undefined)delete r.horas;if(r.obs==null)r.obs="";});return corregidos;}
-function validarYCorregir(){let msgs=[];let corr=limpiarHorarioTabla();if(corr.length)msgs.push("HORARIO: 2da GEO duplicada borrada / C #N/A corregido ("+corr.length+")");let faltantes={};quicker.forEach(r=>{dias.forEach(d=>{let h=(r.dias[d.fecha]||{}).horario;if(h&&!esError(h)&&!buscarHorario(h)){let k=normHorario(h);if(!faltantes[k])faltantes[k]=[];faltantes[k].push(r.cc+" "+d.letra+" "+d.dia);}});});let keys=Object.keys(faltantes);if(keys.length){keys.forEach(k=>{let sug=sugerirId(k);let sugTxt=sug!==""?" (sugerido por grupo: ID "+sug+", por confirmar, NO se agregó solo)":"";msgs.push("⚠ SIN PLANIFICAR - FALTA EN HORARIO: "+k+" usado en "+faltantes[k].join(", ")+sugTxt+" - agregalo en HORARIO con el ID que confirmes");});}let mal=[];horarioTabla.forEach(r=>{let v=validacionHorario(r);if(!v.ok)mal.push(r.cafam+" GEO "+r.geo+" ID "+r.id+" colación "+normColacion(r.colacion)+" -> "+v.txt);});if(mal.length)msgs.push("VALIDACION HORARIO - REVISAR ("+mal.length+"): "+mal.join(" | "));erroresMsg=msgs.join("<br>");let el=document.getElementById("diagErrores");if(el){if(msgs.length){el.style.display="block";el.innerHTML="<b>VALIDACION:</b><br>"+erroresMsg;}else{el.style.display="none";}}return msgs;}
-function esQuicker(rows){if(!rows||rows.length<3)return {ok:false,msg:"Este archivo NO es QUICKER. La hoja QUICKER está vacía."};let r2=rows[1]||[];let h2=r2.map(normTxt);let tieneCC=h2.includes("cc")||h2.includes("cedula")||h2.includes("c");let tieneNom=h2.some(x=>x.includes("nombre"));if(!tieneCC||!tieneNom)return {ok:false,msg:"Este archivo NO es QUICKER. Debe tener C.C / CC y NOMBRE. No se guardo nada. Encabezado encontrado: "+r2.join(" | ")};return {ok:true};}
-function parseHorarioRows(rows){let out=[];let hdr=rows[0]||[];let hn=hdr.map(normTxt);let esViejo=hn[2]&&hn[2].includes("horariogeo")&&hn[3]&&hn[3]==="id";let idxObs=hn.findIndex(x=>x.includes("observ"));rows.slice(1).forEach(p=>{if(p[0]==null||p[0]===""||esError(p[0]))return;let geo, id, col, ext, obs="";if(esViejo){let b=p[1]==null||esError(p[1])?"":p[1];let c=p[2]==null||esError(p[2])?"":p[2];if(c&&parseHorarioRango(c)&&(String(b).trim()!==String(c).trim())){geo=c;}else{geo=b;}id=(p[3]===""||p[3]==null||esError(p[3])?"":p[3]);col=(p[4]===""||p[4]==null?"":p[4]);ext=(p[5]===""||p[5]==null?"":p[5]);if(idxObs>=0)obs=p[idxObs]||"";}else{geo=p[1]==null||esError(p[1])?"":p[1];id=(p[2]===""||p[2]==null||esError(p[2])?"":p[2]);col=(p[3]===""||p[3]==null?"":p[3]);ext=(p[4]===""||p[4]==null?"":p[4]);if(idxObs>=0)obs=p[idxObs]||"";else if(p[6]!=null)obs=p[6]||"";}out.push({cafam:p[0]||"",geo:geo,id:id,colacion:col,extra:ext,obs:obs});});return out;}
-function parseQuickerRows(wb){let n=wb.SheetNames.find(x=>normTxt(x)==="quicker");if(!n)return {error:"Este archivo NO tiene hoja QUICKER. Hojas que trae: "+wb.SheetNames.join(", ")+". No se guardo nada."};let rows=sheetRows(wb,n);let vq=esQuicker(rows);if(!vq.ok)return {error:vq.msg};let hdr1=rows[0];let diasN=[];let letras=["Q","R","S","T","U","V","W","X","Y","Z","AA","AB","AC","AD"];let vistos={};for(let c=0;c<hdr1.length;c++){let f=fmtFecha(hdr1[c]);if(!f)continue;if(vistos[f])continue;vistos[f]=true;let dia=diaDeFecha(f);if(isNaN(dia))continue;diasN.push({fecha:f,dia:dia,letra:letras[diasN.length]||""});if(diasN.length>=7)break;}if(!diasN.length)return {error:"No se encontraron fechas en QUICKER fila 1. Debe tener fechas como 14/12/2026 o lunes, 14 de diciembre de 2026."};let out=[];rows.slice(2).forEach(p=>{if(!p[0]&&!p[1])return;let cc=String(p[0]||"").trim();if(!cc)return;let diasObj={};diasN.forEach((d,idx)=>{let base=2+idx*2;let hor=p[base+1]==null||esError(p[base+1])?"":p[base+1];diasObj[d.fecha]={pdv:p[base]||"",horario:hor};});out.push({cc:cc,nombre:p[1]||"",dias:diasObj,nuevo:false});});return {dias:diasN,quicker:out};}
-function parseGeoRows(rows){let out=[];rows.slice(1).forEach(p=>{if(p[0]==null&&p[1]==null&&p[3]==null)return;out.push({id:(p[0]===""||p[0]==null?"":p[0]),inicio:fmtHoraCorta(p[1]),entradaMax:fmtHoraCorta(p[2]),fin:fmtHoraCorta(p[3]),horasTrabajo:(p[4]===""||p[4]==null?"":p[4]),tipoCol:(p[5]===""||p[5]==null?"":p[5]),minCol:(p[6]===""||p[6]==null?"":p[6]),inicioCol:fmtHoraCorta(p[7]),finCol:fmtHoraCorta(p[8]),tipoTurno:(p[9]===""||p[9]==null?"":p[9]),campo:(p[10]===""||p[10]==null?"":p[10]),estado:(p[11]===""||p[11]==null?"":p[11])});});return out;}
-function loadGeoFile(input){let f=input.files[0];if(!f)return;readFile(f,wb=>{let n=wb.SheetNames.find(x=>normTxt(x)==="shifts");if(!n){alert("Este archivo NO es GEOVICTORIA. Debe tener hoja Shifts. Hojas que trae: "+wb.SheetNames.join(", ")+". No se guardo nada.");input.value="";return;}let rows=sheetRows(wb,n);if(rows.length<2){alert("Este archivo NO es GEOVICTORIA. La hoja Shifts está vacía.");input.value="";return;}let h0=(rows[0]||[]).map(normTxt);let tieneInicio=h0.some(x=>x.includes("horadeinicio"));let tieneFin=h0.some(x=>x.includes("horadefin"));if(!tieneInicio||!tieneFin){alert("Este archivo NO es GEOVICTORIA. Debe tener Hora de Inicio / Hora de Fin. Encabezado: "+rows[0].join(" | ")+". No se guardo nada.");input.value="";return;}let parsed=parseGeoRows(rows);if(!parsed.length){alert("Este archivo NO es GEOVICTORIA. No tiene turnos.");input.value="";return;}geoTabla=parsed;guardarGeo();alert("GEOVICTORIA cargado OK: "+geoTabla.length+" turnos Shifts");renderGeo();renderHoja1();renderHorario();});input.value="";}
-function loadQuickerSoloFile(input){let f=input.files[0];if(!f)return;readFile(f,wb=>{let pq=parseQuickerRows(wb);if(!pq||pq.error){alert(pq&&pq.error?pq.error:"Este archivo NO es QUICKER. No se guardo nada.");input.value="";return;}if(!pq.quicker.length){alert("Este archivo NO es QUICKER. No tiene personas con CC.");input.value="";return;}dias=pq.dias;quicker=pq.quicker;guardarQuicker();let msgs=validarYCorregir();guardarHorario();guardarQuicker();alert("QUICKER cargado OK (solo QUICKER): "+quicker.length+" personas | Fechas "+dias.map(d=>fmtCorto(d.fecha)).join(", ")+" | HORARIO que ya tenias: "+horarioTabla.length+(msgs.length?"\n"+msgs.join("\n"):""));renderHorario();renderQuicker();renderHoja1();});input.value="";}
-function loadMallaFile(input){let f=input.files[0];if(!f)return;readFile(f,wb=>{let nH=wb.SheetNames.find(x=>normTxt(x)==="horario");let nQ=wb.SheetNames.find(x=>normTxt(x)==="quicker");let nG=wb.SheetNames.find(x=>normTxt(x)==="shifts");if(!nH&&!nQ&&!nG){alert("Este archivo NO es MALLA. Debe tener hoja HORARIO o QUICKER o GEOVICTORIA Shifts. Hojas que trae: "+wb.SheetNames.join(", ")+". No se guardo nada.");input.value="";return;}let okH=false;if(nH){let rows=sheetRows(wb,nH);let parsed=parseHorarioRows(rows);if(parsed.length){horarioTabla=parsed;okH=true;guardarHorario();}}let pq=null;if(nQ){pq=parseQuickerRows(wb);if(pq&&pq.error){if(!okH&&!nG){alert(pq.error);input.value="";return;}alert(pq.error+" Se guardo solo HORARIO / GEO.");}else if(pq&&pq.quicker.length){dias=pq.dias;quicker=pq.quicker;guardarQuicker();}}if(nG){let rowsG=sheetRows(wb,nG);let pg=parseGeoRows(rowsG);if(pg.length){geoTabla=pg;guardarGeo();}}let msgs=validarYCorregir();guardarHorario();guardarQuicker();guardarGeo();alert("Malla cargada OK: HORARIO "+horarioTabla.length+" | QUICKER "+quicker.length+" | GEOVICTORIA "+geoTabla.length+" | Fechas "+dias.map(d=>fmtCorto(d.fecha)).join(", ")+(msgs.length?"\n"+msgs.join("\n"):""));renderHorario();renderQuicker();renderHoja1();renderGeo();});input.value="";}
-function loadHorarioFile(input){let f=input.files[0];if(!f)return;readFile(f,wb=>{let n=wb.SheetNames.find(x=>normTxt(x)==="horario");if(!n){alert("Este archivo NO es HORARIO. Debe tener hoja HORARIO. No se guardo nada.");input.value="";return;}let rows=sheetRows(wb,n);let parsed=parseHorarioRows(rows);if(!parsed.length){alert("Este archivo NO es HORARIO. Debe tener HORARIO CAFAM / ID. No se guardo nada.");return;}horarioTabla=parsed;guardarHorario();let msgs=validarYCorregir();guardarHorario();alert("HORARIO cargado OK: "+horarioTabla.length+(msgs.length?"\n"+msgs.join("\n"):""));renderHorario();renderQuicker();renderHoja1();});input.value="";}
-function renderHorario(){let tb=document.getElementById("tbHorario");if(!tb)return;tb.innerHTML="";let f=(document.getElementById("fHorario").value||"").toLowerCase();horarioTabla.forEach((r,i)=>{if(f&&!(String(r.cafam).toLowerCase().includes(f)||String(r.id).includes(f)||String(r.obs||"").toLowerCase().includes(f)))return;let v=validacionHorario(r);let tr=document.createElement("tr");tr.innerHTML=`<td><input class="horario" value="${esc(r.cafam)}" onchange="horarioTabla[${i}].cafam=this.value;autocompletarId(${i});renderHorario();renderQuicker();renderHoja1();guardarHorario()"></td><td><input value="${esc(r.geo)}" onchange="horarioTabla[${i}].geo=this.value;autocompletarId(${i});renderHorario();guardarHorario()"></td><td><input value="${esc(r.id)}" onchange="horarioTabla[${i}].id=this.value;renderHorario();renderQuicker();renderHoja1();guardarHorario()"></td><td><input value="${esc(r.colacion)}" onchange="horarioTabla[${i}].colacion=this.value;autocompletarId(${i});renderHorario();guardarHorario()"></td><td><input value="${esc(r.extra)}" onchange="horarioTabla[${i}].extra=this.value;renderHorario();guardarHorario()"></td><td class="valid">${v.txt==="—"?"—":`<div class="${v.ok?"ok":"mal"}">${esc(v.txt)}</div>${v.correcto&&!v.ok?`<br><button class="btnMini" onclick="usarIdCorrecto(${i})">🔍 Usar ID correcto ${esc(v.correcto)}</button>`:""}`}</td><td><input class="obs" value="${esc(r.obs||"")}" placeholder="Escribe tu observación..." onchange="horarioTabla[${i}].obs=this.value;guardarHorario()"></td><td><button class="btn btnBorrar" onclick="horarioTabla.splice(${i},1);renderHorario();renderQuicker();renderHoja1();guardarHorario()">X</button></td>`;tb.appendChild(tr)});}
-function addHorario(){horarioTabla.push({cafam:"",geo:"",id:"",colacion:60,extra:"",obs:""});renderHorario();guardarHorario();}
-function renderQuicker(){let th=document.getElementById("thQuicker");if(!th)return;let html=`<th>CC</th><th>NOMBRE Y APELLIDOS</th>`;dias.forEach(d=>{html+=`<th>${fmtCorto(d.fecha)} PDV</th><th>${fmtCorto(d.fecha)} HORARIO</th><th>${d.letra} ID (${d.dia})</th>`;});html+=`<th>ALERTA</th><th></th>`;th.innerHTML=html;let tb=document.getElementById("tbQuicker");tb.innerHTML="";let f=(document.getElementById("fQuicker").value||"").toLowerCase();quicker.forEach((r,i)=>{if(f&&!(String(r.cc).includes(f)||String(r.nombre).toLowerCase().includes(f)||dias.some(d=>String((r.dias[d.fecha]||{}).pdv||"").toLowerCase().includes(f))))return;let tr=document.createElement("tr");if(r.nuevo)tr.className="nuevo";let cells=`<td class="cedula"><input value="${esc(r.cc)}" onchange="quicker[${i}].cc=this.value;renderHoja1();guardarQuicker()"></td><td class="nombre"><input value="${esc(r.nombre)}" onchange="quicker[${i}].nombre=this.value;guardarQuicker()"></td>`;let alertas=[];dias.forEach(d=>{let dd=r.dias[d.fecha]||{pdv:"",horario:""};let id=idDeHorario(dd.horario);let al=alertaHorario(dd.horario);if(al)alertas.push(d.letra+" "+d.dia+": "+al);let sinId=dd.horario&&id===""?true:false;cells+=`<td><input value="${esc(dd.pdv)}" onchange="quicker[${i}].dias['${d.fecha}'].pdv=this.value;guardarQuicker()"></td><td class="${sinId?"sinid2":""}"><input class="horario" value="${esc(dd.horario)}" onchange="quicker[${i}].dias['${d.fecha}'].horario=this.value;renderQuicker();renderHoja1();guardarQuicker()"></td><td class="${sinId?"sinid":""}"><b>${sinId?"SIN ID":esc(id)}</b></td>`;});cells+=`<td>${alertas.length?`<div class="alerta">${esc(alertas.join(" | "))}</div>`:""}</td><td><button class="btn btnBorrar" onclick="quicker.splice(${i},1);renderQuicker();renderHoja1();guardarQuicker()">X</button></td>`;tr.innerHTML=cells;tb.appendChild(tr)});}
-function addQuicker(){let nd=nuevoDia();quicker.push({cc:"",nombre:"",dias:nd,nuevo:true});document.getElementById("fQuicker").value="";renderQuicker();renderHoja1();guardarQuicker();}
-function renderGeo(){let tb=document.getElementById("tbGeo");if(!tb)return;tb.innerHTML="";let f=(document.getElementById("fGeo").value||"").toLowerCase();geoTabla.forEach((r,i)=>{if(f&&!(String(r.id).toLowerCase().includes(f)||String(r.inicio).includes(f)||String(r.fin).includes(f)||String(r.tipoCol).toLowerCase().includes(f)||String(r.tipoTurno).toLowerCase().includes(f)||String(r.estado).toLowerCase().includes(f)))return;let tr=document.createElement("tr");tr.innerHTML=`<td><input value="${esc(r.id)}" onchange="geoTabla[${i}].id=this.value;guardarGeo();renderHorario()"></td><td><input value="${esc(r.inicio)}" onchange="geoTabla[${i}].inicio=this.value;guardarGeo();renderHorario()"></td><td><input value="${esc(r.entradaMax)}" onchange="geoTabla[${i}].entradaMax=this.value;guardarGeo()"></td><td><input value="${esc(r.fin)}" onchange="geoTabla[${i}].fin=this.value;guardarGeo();renderHorario()"></td><td><input value="${esc(r.horasTrabajo)}" onchange="geoTabla[${i}].horasTrabajo=this.value;guardarGeo()"></td><td><input value="${esc(r.tipoCol)}" onchange="geoTabla[${i}].tipoCol=this.value;guardarGeo()"></td><td><input value="${esc(r.minCol)}" onchange="geoTabla[${i}].minCol=this.value;guardarGeo();renderHorario()"></td><td><input value="${esc(r.inicioCol)}" onchange="geoTabla[${i}].inicioCol=this.value;guardarGeo()"></td><td><input value="${esc(r.finCol)}" onchange="geoTabla[${i}].finCol=this.value;guardarGeo()"></td><td><input value="${esc(r.tipoTurno)}" onchange="geoTabla[${i}].tipoTurno=this.value;guardarGeo()"></td><td><input value="${esc(r.campo)}" onchange="geoTabla[${i}].campo=this.value;guardarGeo()"></td><td><input value="${esc(r.estado)}" onchange="geoTabla[${i}].estado=this.value;guardarGeo()"></td><td><button class="btn btnBorrar" onclick="geoTabla.splice(${i},1);renderGeo();guardarGeo();renderHorario()">X</button></td>`;tb.appendChild(tr)});let d=document.getElementById("diagGeo");if(d)d.innerHTML="GEOVICTORIA Shifts: "+geoTabla.length+" turnos | Activos: "+geoTabla.filter(x=>String(x.estado).toLowerCase().includes("activ")).length;}
-function addGeo(){geoTabla.push({id:"",inicio:"",entradaMax:"",fin:"",horasTrabajo:"",tipoCol:"",minCol:"",inicioCol:"",finCol:"",tipoTurno:"Turno fijo",campo:"",estado:"Activado"});renderGeo();guardarGeo();}
-function renderHoja1(){let th=document.getElementById("thHoja1");if(!th)return;let html=`<th>CC</th>`;dias.forEach(d=>{html+=`<th>${d.dia}</th>`;});th.innerHTML=html;let tb=document.getElementById("tbHoja1");tb.innerHTML="";let f=(document.getElementById("fHoja1").value||"").toLowerCase();let sinHor=0;quicker.forEach(r=>{if(!r.cc)return;if(f&&!String(r.cc).includes(f))return;let tr=document.createElement("tr");let cells=`<td><b>${esc(r.cc)}</b></td>`;let qw=idQW(r);qw.forEach((id,idx)=>{let d=dias[idx];let dd=r.dias[d.fecha]||{horario:""};let sinId=dd.horario&&id===""?true:false;if(sinId)sinHor++;cells+=`<td class="${sinId?"sinid":""}"><b>${sinId?"SIN ID":esc(id)}</b></td>`;});tr.innerHTML=cells;tb.appendChild(tr)});let d=document.getElementById("diagHoja1");if(d)d.innerHTML="QUICKER: "+quicker.filter(x=>x.cc).length+" personas | Fechas: "+dias.map(x=>fmtCorto(x.fecha)).join(", ")+" | PLANIFICACION solo numero: "+dias.map(x=>x.dia).join(", ")+" | HORARIO: "+horarioTabla.length+" | SIN PLANIFICAR / SIN ID: "+sinHor+" | GEOVICTORIA: "+geoTabla.length+" turnos";validarYCorregir();}
-function plantillaHorario(){if(!confirm('¿Desea descargar la plantilla de HORARIO?'))return;let wb=XLSX.utils.book_new();let data=[["HORARIO CAFAM","HORARIO GEO","ID","COLACION","TIEMPO EXTRA","VALIDACION","OBSERVACION"]];horarioTabla.forEach(r=>{let v=validacionHorario(r);data.push([r.cafam,r.geo,r.id,r.colacion,r.extra,v.txt,r.obs||""]);});XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),"HORARIO");XLSX.writeFile(wb,"PLANTILLA-HORARIO.xlsx");}
-function plantillaQuicker(){if(!confirm('¿Desea descargar la plantilla de QUICKER?'))return;let wb=XLSX.utils.book_new();let row1=["TODOS LOS DIAS",null];let row2=["CC","NOMBRE Y APELLIDOS"];dias.forEach(d=>{row1.push(new Date(d.fecha+"T00:00:00"),null);row2.push("PDV","HORARIO");});let data=[row1,row2];quicker.forEach(r=>{if(!r.cc)return;let row=[r.cc,r.nombre];dias.forEach(d=>{let dd=r.dias[d.fecha]||{pdv:"",horario:""};row.push(dd.pdv,dd.horario);});data.push(row);});XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),"QUICKER");XLSX.writeFile(wb,"PLANTILLA-QUICKER.xlsx");}
-function descargarHorario(){if(!confirm('¿Desea descargar HORARIO?'))return;let wb=XLSX.utils.book_new();let data=[["HORARIO CAFAM","HORARIO GEO","ID","COLACION","TIEMPO EXTRA","VALIDACION","OBSERVACION"]];horarioTabla.forEach(r=>{let v=validacionHorario(r);data.push([r.cafam,r.geo,r.id,r.colacion,r.extra,v.txt,r.obs||""]);});XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),"HORARIO");XLSX.writeFile(wb,"HORARIO.xlsx")}
-function descargarGeo(){if(!confirm('¿Desea descargar solo GEOVICTORIA?'))return;let wb=XLSX.utils.book_new();let data=[["ID","Hora de Inicio","Hora Entrada Máx","Hora de Fin","Horas Trabajo","Tipo Colación","Minutos Colación","Inicio Colación","Fin Colación","Tipo de turno","Campo Personalizado","Estado"]];geoTabla.forEach(r=>data.push([r.id,r.inicio,r.entradaMax,r.fin,r.horasTrabajo,r.tipoCol,r.minCol,r.inicioCol,r.finCol,r.tipoTurno,r.campo,r.estado]));XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),"Shifts");XLSX.writeFile(wb,"GEOVICTORIA-Shifts.xlsx");}
-function datosHoja1(){let h1=[["CC"]];dias.forEach(d=>h1[0].push(d.dia));quicker.forEach(r=>{if(!r.cc)return;let row=[r.cc];let qw=idQW(r);qw.forEach(id=>row.push(id));h1.push(row);});return h1;}
-function datosQuicker(){let row1=["TODOS LOS DIAS",null];let row2=["CC","NOMBRE Y APELLIDOS"];dias.forEach(d=>{row1.push(new Date(d.fecha+"T00:00:00"),null);row2.push("PDV","HORARIO");});let dq=[row1,row2];quicker.forEach(r=>{if(!r.cc)return;let row=[r.cc,r.nombre];dias.forEach(d=>{let dd=r.dias[d.fecha]||{pdv:"",horario:""};row.push(dd.pdv,dd.horario);});dq.push(row);});return dq;}
-function datosGeo(){let data=[["ID","Hora de Inicio","Hora Entrada Máx","Hora de Fin","Horas Trabajo","Tipo Colación","Minutos Colación","Inicio Colación","Fin Colación","Tipo de turno","Campo Personalizado","Estado"]];geoTabla.forEach(r=>data.push([r.id,r.inicio,r.entradaMax,r.fin,r.horasTrabajo,r.tipoCol,r.minCol,r.inicioCol,r.finCol,r.tipoTurno,r.campo,r.estado]));return data;}
-function datosHorario(){let data=[["HORARIO CAFAM","HORARIO GEO","ID","COLACION","TIEMPO EXTRA","VALIDACION","OBSERVACION"]];horarioTabla.forEach(r=>{let v=validacionHorario(r);data.push([r.cafam,r.geo,r.id,r.colacion,r.extra,v.txt,r.obs||""]);});return data;}
-function descargarSoloHoja1(){if(!confirm('¿Desea descargar solo la Planificacion (Hoja1 solo numero)?'))return;let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(datosHoja1()),"PLANIFICACION");XLSX.writeFile(wb,"Planificacion-Q-W.xlsx");alert("Descargado solo Planificacion: PLANIFICACION con CC + solo numero ("+dias.map(d=>d.dia).join(", ")+")");}
-renderHorario();renderQuicker();renderHoja1();renderGeo();
-</script></body></html>
+
+// --- Navigation & Utilities ---
+function show(id) {
+  ["hoja1", "horario", "quicker", "geo"].forEach(k => {
+    document.getElementById("p-" + k).style.display = k === id ? "block" : "none";
+    document.getElementById("t-" + k).classList.toggle("on", k === id);
+  });
+  if (id === "hoja1") renderHoja1();
+  if (id === "horario") renderHorario();
+  if (id === "quicker") renderQuicker();
+  if (id === "geo") renderGeo();
+}
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+function normTxt(s) { return String(s || "").toLowerCase().trim().replace(/_/g, " ").replace(/\s+/g, " ").replace(/\./g, "").replace(/ /g, ""); }
+function normHorario(s) { return String(s || "").trim().toUpperCase().replace(/\s+/g, " "); }
+function esError(v) { let s = String(v || "").trim().toUpperCase(); return s === "#N/A" || s === "#REF!" || s === "#VALUE!" || s === "#NAME?" || s === "#DIV/0!"; }
+
+function fmtFecha(v) {
+  if (v == null || v === "") return "";
+  if (v instanceof Date && !isNaN(v.getTime())) return v.getFullYear() + "-" + String(v.getMonth() + 1).padStart(2, "0") + "-" + String(v.getDate()).padStart(2, "0");
+  if (typeof v === "number" && v > 40000 && v < 60000) {
+    let d = new Date(Math.round((v - 25569) * 86400 * 1000));
+    return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0");
+  }
+  let s = String(v).trim();
+  if (esError(s)) return "";
+  let m = s.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return m[0];
+  m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (m) return m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0");
+  m = s.match(/(\d{1,2})-(\d{1,2})-(\d{4})/);
+  if (m) return m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0");
+  let meses = { enero: "01", febrero: "02", marzo: "03", abril: "04", mayo: "05", junio: "06", julio: "07", agosto: "08", septiembre: "09", setiembre: "09", octubre: "10", noviembre: "11", diciembre: "12" };
+  let ml = s.toLowerCase().match(/(\d{1,2})\s+de\s+([a-zá]+)\s+de\s+(\d{4})/);
+  if (ml && meses[ml[2]]) return ml[3] + "-" + meses[ml[2]] + "-" + ml[1].padStart(2, "0");
+  let ml2 = s.toLowerCase().match(/(\d{1,2})\s+([a-zá]+)\s+(\d{4})/);
+  if (ml2 && meses[ml2[2]]) return ml2[3] + "-" + meses[ml2[2]] + "-" + ml2[1].padStart(2, "0");
+  return "";
+}
+function fmtCorto(fecha) { if (!fecha) return ""; let p = String(fecha).split("-"); if (p.length !== 3) return String(fecha); return Number(p[2]) + "/" + Number(p[1]); }
+function diaDeFecha(fecha) { if (!fecha) return NaN; let p = String(fecha).split("-"); if (p.length !== 3) return NaN; return Number(p[2]); }
+function fmtHoraCorta(v) {
+  if (v == null || v === "") return "";
+  if (v instanceof Date) return String(v.getHours()).padStart(2, "0") + ":" + String(v.getMinutes()).padStart(2, "0");
+  if (typeof v === "number" && v <= 1) { let m = Math.round(v * 1440); return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
+  let s = String(v).trim();
+  let m = s.match(/(\d{1,2}):(\d{2})/);
+  if (m) return m[1].padStart(2, "0") + ":" + m[2];
+  return s;
+}
+function normHora(h) { let s = fmtHoraCorta(h); if (!s) return ""; let p = s.split(":"); return String(Number(p[0])).padStart(2, "0") + ":" + p[1]; }
+function normColacion(v) { if (v == null || v === "") return 0; let n = Number(String(v).replace(",", ".")); return isNaN(n) ? 0 : n; }
+function toMinHorario(s) { if (!s) return null; let m = String(s).match(/(\d{1,2}):(\d{2})/); if (!m) return null; return Number(m[1]) * 60 + Number(m[2]); }
+function parseHorarioRango(h) {
+  let s = String(h || "");
+  let ms = s.match(/(\d{1,2}):(\d{2})/g);
+  if (!ms || ms.length < 2) return null;
+  let ini = toMinHorario(ms[0]), fin = toMinHorario(ms[1]);
+  if (ini === null || fin === null) return null;
+  return { ini: ini, fin: fin };
+}
+function aproxMediaHora(diffMin) {
+  if (diffMin < 21) return 0;
+  let h = Math.floor(diffMin / 60);
+  let rest = diffMin % 60;
+  return h + (rest >= 50 ? 1 : rest >= 21 ? 0.5 : 0);
+}
+function extraEsperado(r) {
+  let c = parseHorarioRango(r.cafam);
+  let g = parseHorarioRango(r.geo || "");
+  if (!c || !g) return null;
+  let finC = c.fin, finG = g.fin, iniC = c.ini;
+  if (finC < iniC) finC += 1440;
+  if (finG < iniC) finG += 1440;
+  let diff = finC - finG;
+  if (diff < 0) diff = 0;
+  return aproxMediaHora(diff);
+}
+
+// --- Lookup & Validation ---
+function buscarGeoPorId(id) {
+  let s = String(id == null ? "" : id).trim();
+  if (!s) return null;
+  return geoTabla.find(x => String(x.id).trim() === s) || null;
+}
+function buscarGeoPorHorario(geo, colacion) {
+  let g = parseHorarioRango(geo || "");
+  if (!g) return null;
+  let col = normColacion(colacion);
+  let exactos = geoTabla.filter(x => {
+    let ini = toMinHorario(x.inicio), fin = toMinHorario(x.fin);
+    if (ini === null || fin === null) return false;
+    let ggFin = g.fin, ggIni = g.ini, f2 = fin;
+    if (f2 < ini) f2 += 1440;
+    if (ggFin < ggIni) ggFin += 1440;
+    if (ini !== ggIni || f2 !== ggFin) return false;
+    return normColacion(x.minCol) === col;
+  });
+  return exactos.length ? exactos[0] : null;
+}
+function idCorrectoParaGeo(geo, colacion) { let row = buscarGeoPorHorario(geo, colacion); return row ? String(row.id) : ""; }
+function idPosibleParaFila(r) {
+  let col = r.colacion;
+  let geo = (r.geo || "").trim();
+  if (geo) { let id = idCorrectoParaGeo(geo, col); if (id) return { id: id, por: "GEO " + geo + " + colación " + normColacion(col) }; }
+  let cafam = (r.cafam || "").trim();
+  if (cafam && parseHorarioRango(cafam)) { let id = idCorrectoParaGeo(cafam, col); if (id) return { id: id, por: "CAFAM " + cafam + " + colación " + normColacion(col) }; }
+  return null;
+}
+function validacionHorario(r) {
+  let c = parseHorarioRango(r.cafam);
+  let g = parseHorarioRango(r.geo || "");
+  if (!c && !g) return { txt: "Llena CAFAM y GEO", ok: false, correcto: "" };
+  if (c && !g) {
+    let posible = idPosibleParaFila(r);
+    if (posible) return { txt: "⚠ GEO VACÍO - Llena GEO. Posible ID por CAFAM + colación " + normColacion(r.colacion) + ": " + posible.id, ok: false, correcto: posible.id };
+    return { txt: "⚠ GEO VACÍO - Sin coincidencia en GeoVictoria para " + r.cafam + " + colación " + normColacion(r.colacion), ok: false, correcto: "" };
+  }
+  if (c && g && c.ini !== g.ini) return { txt: "⚠ INICIO NO COINCIDE CON GEO", ok: false, correcto: "" };
+  let esp = extraEsperado(r);
+  if (esp !== null) {
+    let actual = Number(String(r.extra == null ? "" : r.extra).replace(",", "."));
+    if (isNaN(actual) || actual !== esp) return { txt: "⚠ REVISAR EXTRA: debe ser " + esp, ok: false, correcto: "" };
+  }
+  if (!geoTabla.length) return { txt: "✅ OK - Sin GeoVictoria", ok: true, correcto: "" };
+  let idStr = String(r.id == null ? "" : r.id).trim();
+  let col = normColacion(r.colacion);
+  let correcto = idCorrectoParaGeo(r.geo, col);
+  if (!idStr) {
+    if (correcto) return { txt: "⚠ SIN ID - ID correcto es " + correcto + " por GEO " + r.geo + " + colación " + col, ok: false, correcto: correcto };
+    return { txt: "⚠ SIN ID - No hay GeoVictoria para " + r.geo + " + colación " + col, ok: false, correcto: "" };
+  }
+  let geoRow = buscarGeoPorId(idStr);
+  if (!geoRow) {
+    if (correcto) return { txt: "⚠ ID " + idStr + " NO COINCIDE, ID correcto es " + correcto + " por GEO " + r.geo + " + colación " + col, ok: false, correcto: correcto };
+    return { txt: "⚠ ID " + idStr + " NO ESTÁ EN GEOVICTORIA", ok: false, correcto: "" };
+  }
+  let geoIni = normHora(geoRow.inicio), geoFin = normHora(geoRow.fin);
+  let ms = String(r.geo).match(/(\d{1,2}):(\d{2})/g);
+  let geoIni2 = ms ? normHora(ms[0]) : "";
+  let geoFin2 = ms && ms[1] ? normHora(ms[1]) : "";
+  if (geoIni !== geoIni2 || geoFin !== geoFin2) {
+    if (correcto) return { txt: "⚠ ID " + idStr + " NO COINCIDE, ID correcto es " + correcto + " (Geo " + geoIni + " - " + geoFin + ")", ok: false, correcto: correcto };
+    return { txt: "⚠ ID " + idStr + " NO COINCIDE: Geo es " + geoIni + " - " + geoFin, ok: false, correcto: "" };
+  }
+  let geoCol = normColacion(geoRow.minCol);
+  if (geoCol !== col) {
+    if (correcto) return { txt: "⚠ ID " + idStr + " NO COINCIDE POR COLACIÓN: Geo tiene " + geoCol + ", tú tienes " + col + ". Correcto: " + correcto, ok: false, correcto: correcto };
+    return { txt: "⚠ ID " + idStr + " NO COINCIDE POR COLACIÓN: Geo tiene " + geoCol + ", tú tienes " + col, ok: false, correcto: "" };
+  }
+  return { txt: "✅ OK - ID " + idStr + " = Geo " + geoIni + " - " + geoFin + " + colación " + col, ok: true, correcto: idStr };
+}
+
+function usarIdCorrecto(i) {
+  let r = horarioTabla[i];
+  if (!r) return;
+  let v = validacionHorario(r);
+  if (!v.correcto) { toast("No hay ID correcto para " + (r.geo || r.cafam), "error"); return; }
+  if (!String(r.geo || "").trim() && r.cafam) r.geo = r.cafam;
+  r.id = v.correcto;
+  guardarHorario();
+  renderHorario(); renderQuicker(); renderHoja1();
+  toast("ID corregido a " + v.correcto, "success");
+}
+function autocompletarId(i) {
+  let r = horarioTabla[i];
+  if (!r) return;
+  if (String(r.id == null ? "" : r.id).trim()) return;
+  let posible = idPosibleParaFila(r);
+  if (posible) {
+    if (!String(r.geo || "").trim() && r.cafam && parseHorarioRango(r.cafam)) r.geo = r.cafam;
+    r.id = posible.id;
+    guardarHorario();
+  }
+}
+function sugerirId(hor) {
+  let h = normHorario(hor);
+  let partes = h.split("A");
+  if (partes.length < 2) return "";
+  let inicio = partes[0].trim();
+  let grupo = horarioTabla.find(x => normHorario(x.cafam).startsWith(inicio));
+  return grupo ? grupo.id : "";
+}
+
+function readFile(f, cb) {
+  let r = new FileReader();
+  r.onload = e => { let wb = XLSX.read(new Uint8Array(e.target.result), { type: "array", cellDates: true }); cb(wb); };
+  r.readAsArrayBuffer(f);
+}
+function sheetRows(wb, n) {
+  let ws = wb.Sheets[n];
+  if (!ws) return [];
+  return XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "" });
+}
+function buscarHorario(hor) {
+  let h = normHorario(hor);
+  if (!h || esError(h)) return null;
+  return horarioTabla.find(x => normHorario(x.cafam) === h) || null;
+}
+function idDeHorario(hor) { let b = buscarHorario(hor); return b ? b.id : ""; }
+function alertaHorario(hor) { if (!hor || esError(hor)) return hor ? "HORARIO CON ERROR" : ""; return buscarHorario(hor) ? "" : "SIN PLANIFICAR - SIN ID"; }
+function idQW(r) { let out = []; dias.forEach(d => { let dd = r.dias[d.fecha] || { horario: "" }; out.push(idDeHorario(dd.horario)); }); return out; }
+
+function limpiarHorarioTabla() {
+  let corregidos = [];
+  horarioTabla.forEach(r => {
+    if (r.geo2 !== undefined) {
+      if (esError(r.geo2)) corregidos.push(r.cafam + " C duplicada #N/A borrada");
+      delete r.geo2;
+    }
+    if (esError(r.geo)) r.geo = "";
+    if (esError(r.cafam)) r.cafam = "";
+    if (r.horas !== undefined) delete r.horas;
+    if (r.obs == null) r.obs = "";
+  });
+  return corregidos;
+}
+function validarYCorregir() {
+  let msgs = [];
+  let corr = limpiarHorarioTabla();
+  if (corr.length) msgs.push("HORARIO: 2da GEO duplicada borrada / C #N/A corregido (" + corr.length + ")");
+  let faltantes = {};
+  quicker.forEach(r => {
+    dias.forEach(d => {
+      let h = (r.dias[d.fecha] || {}).horario;
+      if (h && !esError(h) && !buscarHorario(h)) {
+        let k = normHorario(h);
+        if (!faltantes[k]) faltantes[k] = [];
+        faltantes[k].push(r.cc + " " + d.letra + " " + d.dia);
+      }
+    });
+  });
+  let keys = Object.keys(faltantes);
+  if (keys.length) {
+    keys.forEach(k => {
+      let sug = sugerirId(k);
+      let sugTxt = sug !== "" ? " (sugerido por grupo: ID " + sug + ", por confirmar)" : "";
+      msgs.push("⚠ SIN PLANIFICAR — FALTA EN HORARIO: <b>" + esc(k) + "</b> (" + esc(faltantes[k].join(", ")) + ")" + esc(sugTxt));
+    });
+  }
+  let mal = [];
+  horarioTabla.forEach(r => {
+    let v = validacionHorario(r);
+    if (!v.ok) mal.push(esc(r.cafam) + " → " + esc(v.txt));
+  });
+  if (mal.length) msgs.push("<b>VALIDACIÓN HORARIO (" + mal.length + "):</b> " + mal.join(" | "));
+  erroresMsg = msgs.join("<br>");
+  let el = document.getElementById("diagErrores");
+  if (el) {
+    if (msgs.length) { el.style.display = "block"; el.innerHTML = erroresMsg; }
+    else { el.style.display = "none"; }
+  }
+  return msgs;
+}
+
+// --- File Parsers ---
+function esQuicker(rows) {
+  if (!rows || rows.length < 3) return { ok: false, msg: "La hoja QUICKER está vacía." };
+  let r2 = rows[1] || [];
+  let h2 = r2.map(normTxt);
+  let tieneCC = h2.includes("cc") || h2.includes("cedula") || h2.includes("c");
+  let tieneNom = h2.some(x => x.includes("nombre"));
+  if (!tieneCC || !tieneNom) return { ok: false, msg: "Debe tener columnas C.C / CC y NOMBRE." };
+  return { ok: true };
+}
+function parseHorarioRows(rows) {
+  let out = [];
+  let hdr = rows[0] || [];
+  let hn = hdr.map(normTxt);
+  let esViejo = hn[2] && hn[2].includes("horariogeo") && hn[3] && hn[3] === "id";
+  let idxObs = hn.findIndex(x => x.includes("observ"));
+  rows.slice(1).forEach(p => {
+    if (p[0] == null || p[0] === "" || esError(p[0])) return;
+    let geo, id, col, ext, obs = "";
+    if (esViejo) {
+      let b = p[1] == null || esError(p[1]) ? "" : p[1];
+      let c = p[2] == null || esError(p[2]) ? "" : p[2];
+      geo = (c && parseHorarioRango(c) && (String(b).trim() !== String(c).trim())) ? c : b;
+      id = (p[3] === "" || p[3] == null || esError(p[3]) ? "" : p[3]);
+      col = (p[4] === "" || p[4] == null ? "" : p[4]);
+      ext = (p[5] === "" || p[5] == null ? "" : p[5]);
+      if (idxObs >= 0) obs = p[idxObs] || "";
+    } else {
+      geo = p[1] == null || esError(p[1]) ? "" : p[1];
+      id = (p[2] === "" || p[2] == null || esError(p[2]) ? "" : p[2]);
+      col = (p[3] === "" || p[3] == null ? "" : p[3]);
+      ext = (p[4] === "" || p[4] == null ? "" : p[4]);
+      if (idxObs >= 0) obs = p[idxObs] || "";
+      else if (p[6] != null) obs = p[6] || "";
+    }
+    out.push({ cafam: p[0] || "", geo: geo, id: id, colacion: col, extra: ext, obs: obs });
+  });
+  return out;
+}
+function parseQuickerRows(wb) {
+  let n = wb.SheetNames.find(x => normTxt(x) === "quicker");
+  if (!n) return { error: "No se encontró la hoja QUICKER. Hojas: " + wb.SheetNames.join(", ") };
+  let rows = sheetRows(wb, n);
+  let vq = esQuicker(rows);
+  if (!vq.ok) return { error: vq.msg };
+  let hdr1 = rows[0];
+  let diasN = [];
+  let letras = ["Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "AA", "AB", "AC", "AD"];
+  let vistos = {};
+  for (let c = 0; c < hdr1.length; c++) {
+    let f = fmtFecha(hdr1[c]);
+    if (!f || vistos[f]) continue;
+    vistos[f] = true;
+    let dia = diaDeFecha(f);
+    if (isNaN(dia)) continue;
+    diasN.push({ fecha: f, dia: dia, letra: letras[diasN.length] || "" });
+    if (diasN.length >= 7) break;
+  }
+  if (!diasN.length) return { error: "No se encontraron fechas válidas en la fila 1 de QUICKER." };
+  let out = [];
+  rows.slice(2).forEach(p => {
+    if (!p[0] && !p[1]) return;
+    let cc = String(p[0] || "").trim();
+    if (!cc) return;
+    let diasObj = {};
+    diasN.forEach((d, idx) => {
+      let base = 2 + idx * 2;
+      let hor = p[base + 1] == null || esError(p[base + 1]) ? "" : p[base + 1];
+      diasObj[d.fecha] = { pdv: p[base] || "", horario: hor };
+    });
+    out.push({ cc: cc, nombre: p[1] || "", dias: diasObj, nuevo: false });
+  });
+  return { dias: diasN, quicker: out };
+}
+function parseGeoRows(rows) {
+  let out = [];
+  rows.slice(1).forEach(p => {
+    if (p[0] == null && p[1] == null && p[3] == null) return;
+    out.push({
+      id: (p[0] === "" || p[0] == null ? "" : p[0]),
+      inicio: fmtHoraCorta(p[1]),
+      entradaMax: fmtHoraCorta(p[2]),
+      fin: fmtHoraCorta(p[3]),
+      horasTrabajo: (p[4] === "" || p[4] == null ? "" : p[4]),
+      tipoCol: (p[5] === "" || p[5] == null ? "" : p[5]),
+      minCol: (p[6] === "" || p[6] == null ? "" : p[6]),
+      inicioCol: fmtHoraCorta(p[7]),
+      finCol: fmtHoraCorta(p[8]),
+      tipoTurno: (p[9] === "" || p[9] == null ? "" : p[9]),
+      campo: (p[10] === "" || p[10] == null ? "" : p[10]),
+      estado: (p[11] === "" || p[11] == null ? "" : p[11])
+    });
+  });
+  return out;
+}
+
+// --- Loaders ---
+function loadGeoFile(input) {
+  let f = input.files[0]; if (!f) return;
+  readFile(f, wb => {
+    let n = wb.SheetNames.find(x => normTxt(x) === "shifts");
+    if (!n) { toast("El archivo debe contener la hoja Shifts", "error"); return; }
+    let rows = sheetRows(wb, n);
+    if (rows.length < 2) { toast("La hoja Shifts está vacía", "error"); return; }
+    let parsed = parseGeoRows(rows);
+    if (!parsed.length) { toast("No se encontraron turnos válidos", "error"); return; }
+    geoTabla = parsed; guardarGeo();
+    toast("GeoVictoria cargado: " + geoTabla.length + " turnos", "success");
+    renderGeo(); renderHoja1(); renderHorario();
+  });
+  input.value = "";
+}
+function loadQuickerSoloFile(input) {
+  let f = input.files[0]; if (!f) return;
+  readFile(f, wb => {
+    let pq = parseQuickerRows(wb);
+    if (!pq || pq.error) { toast(pq ? pq.error : "Archivo no válido", "error"); return; }
+    if (!pq.quicker.length) { toast("No se encontraron personas con CC", "error"); return; }
+    dias = pq.dias; quicker = pq.quicker; guardarQuicker();
+    validarYCorregir(); guardarHorario(); guardarQuicker();
+    toast("QUICKER cargado: " + quicker.length + " colaboradores", "success");
+    renderHorario(); renderQuicker(); renderHoja1();
+  });
+  input.value = "";
+}
+function loadMallaFile(input) {
+  let f = input.files[0]; if (!f) return;
+  readFile(f, wb => {
+    let nH = wb.SheetNames.find(x => normTxt(x) === "horario");
+    let nQ = wb.SheetNames.find(x => normTxt(x) === "quicker");
+    let nG = wb.SheetNames.find(x => normTxt(x) === "shifts");
+    if (!nH && !nQ && !nG) { toast("Debe tener hoja HORARIO, QUICKER o Shifts", "error"); return; }
+    if (nH) { let parsed = parseHorarioRows(sheetRows(wb, nH)); if (parsed.length) { horarioTabla = parsed; guardarHorario(); } }
+    if (nQ) {
+      let pq = parseQuickerRows(wb);
+      if (pq && !pq.error && pq.quicker.length) { dias = pq.dias; quicker = pq.quicker; guardarQuicker(); }
+      else if (pq && pq.error) toast(pq.error, "error");
+    }
+    if (nG) { let pg = parseGeoRows(sheetRows(wb, nG)); if (pg.length) { geoTabla = pg; guardarGeo(); } }
+    validarYCorregir(); guardarTodo();
+    toast("Malla cargada correctamente", "success");
+    renderHorario(); renderQuicker(); renderHoja1(); renderGeo();
+  });
+  input.value = "";
+}
+function loadHorarioFile(input) {
+  let f = input.files[0]; if (!f) return;
+  readFile(f, wb => {
+    let n = wb.SheetNames.find(x => normTxt(x) === "horario");
+    if (!n) { toast("Debe tener hoja HORARIO", "error"); return; }
+    let parsed = parseHorarioRows(sheetRows(wb, n));
+    if (!parsed.length) { toast("No se encontraron horarios válidos", "error"); return; }
+    horarioTabla = parsed; guardarHorario(); validarYCorregir();
+    toast("HORARIO cargado: " + horarioTabla.length + " filas", "success");
+    renderHorario(); renderQuicker(); renderHoja1();
+  });
+  input.value = "";
+}
+
+// --- Renderers ---
+function renderHorario() {
+  let tb = document.getElementById("tbHorario"); if (!tb) return;
+  tb.innerHTML = "";
+  let f = (document.getElementById("fHorario").value || "").toLowerCase();
+  let okCount = 0, warnCount = 0;
+  horarioTabla.forEach((r, i) => {
+    let v = validacionHorario(r);
+    if (v.ok) okCount++; else warnCount++;
+    if (f && !(
+      String(r.cafam || "").toLowerCase().includes(f) ||
+      String(r.geo || "").toLowerCase().includes(f) ||
+      String(r.id || "").toLowerCase().includes(f) ||
+      String(r.obs || "").toLowerCase().includes(f)
+    )) return;
+    let tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="sticky-col"><input class="horario" value="${esc(r.cafam)}" onchange="horarioTabla[${i}].cafam=this.value;autocompletarId(${i});renderHorario();renderQuicker();renderHoja1();guardarHorario()"></td>
+      <td><input class="horario" value="${esc(r.geo)}" onchange="horarioTabla[${i}].geo=this.value;autocompletarId(${i});renderHorario();guardarHorario()"></td>
+      <td><input value="${esc(r.id)}" onchange="horarioTabla[${i}].id=this.value;renderHorario();renderQuicker();renderHoja1();guardarHorario()"></td>
+      <td><input value="${esc(r.colacion)}" onchange="horarioTabla[${i}].colacion=this.value;autocompletarId(${i});renderHorario();guardarHorario()"></td>
+      <td><input value="${esc(r.extra)}" onchange="horarioTabla[${i}].extra=this.value;renderHorario();guardarHorario()"></td>
+      <td class="valid">
+        <div class="${v.ok ? "ok-pill" : "mal-pill"}">${esc(v.txt)}</div>
+        ${v.correcto && !v.ok ? `<button class="btnMini" onclick="usarIdCorrecto(${i})">🔍 Usar ID ${esc(v.correcto)}</button>` : ""}
+      </td>
+      <td><input class="obs" value="${esc(r.obs || "")}" placeholder="Agregar nota..." onchange="horarioTabla[${i}].obs=this.value;guardarHorario()"></td>
+      <td><button class="btnDelRow" title="Eliminar fila" onclick="horarioTabla.splice(${i},1);renderHorario();renderQuicker();renderHoja1();guardarHorario()">✕</button></td>`;
+    tb.appendChild(tr);
+  });
+  let kpi = document.getElementById("kpiHorario");
+  if (kpi) {
+    kpi.innerHTML = `
+      <div class="kpi"><div class="kpi-label">Total Horarios</div><div class="kpi-val">${horarioTabla.length}</div></div>
+      <div class="kpi ok"><div class="kpi-label">Validados OK</div><div class="kpi-val">${okCount}</div></div>
+      <div class="kpi ${warnCount ? "warn" : ""}"><div class="kpi-label">Por revisar</div><div class="kpi-val">${warnCount}</div></div>
+      <div class="kpi"><div class="kpi-label">Turnos Geo</div><div class="kpi-val">${geoTabla.length}</div></div>`;
+  }
+}
+function addHorario() { horarioTabla.push({ cafam: "", geo: "", id: "", colacion: 60, extra: "", obs: "" }); renderHorario(); guardarHorario(); }
+
+function renderQuicker() {
+  let th = document.getElementById("thQuicker"); if (!th) return;
+  let html = `<th class="sticky-col">CC</th><th>NOMBRE Y APELLIDOS</th>`;
+  dias.forEach(d => { html += `<th>${fmtCorto(d.fecha)} PDV</th><th>${fmtCorto(d.fecha)} HORARIO</th><th>${d.letra} ID (${d.dia})</th>`; });
+  html += `<th>ALERTA</th><th></th>`;
+  th.innerHTML = html;
+  let tb = document.getElementById("tbQuicker"); tb.innerHTML = "";
+  let f = (document.getElementById("fQuicker").value || "").toLowerCase();
+  quicker.forEach((r, i) => {
+    if (f && !(String(r.cc).includes(f) || String(r.nombre).toLowerCase().includes(f) || dias.some(d => String((r.dias[d.fecha] || {}).pdv || "").toLowerCase().includes(f)))) return;
+    let tr = document.createElement("tr");
+    if (r.nuevo) tr.className = "nuevo";
+    let cells = `<td class="cedula sticky-col"><input value="${esc(r.cc)}" onchange="quicker[${i}].cc=this.value;renderHoja1();guardarQuicker()"></td><td class="nombre"><input value="${esc(r.nombre)}" onchange="quicker[${i}].nombre=this.value;guardarQuicker()"></td>`;
+    let alertas = [];
+    dias.forEach(d => {
+      let dd = r.dias[d.fecha] || { pdv: "", horario: "" };
+      let id = idDeHorario(dd.horario);
+      let al = alertaHorario(dd.horario);
+      if (al) alertas.push(d.letra + " " + d.dia + ": " + al);
+      let sinId = dd.horario && id === "";
+      cells += `<td><input value="${esc(dd.pdv)}" onchange="quicker[${i}].dias['${d.fecha}'].pdv=this.value;guardarQuicker()"></td><td class="${sinId ? "sinid2" : ""}"><input class="horario" value="${esc(dd.horario)}" onchange="quicker[${i}].dias['${d.fecha}'].horario=this.value;renderQuicker();renderHoja1();guardarQuicker()"></td><td class="${sinId ? "sinid" : ""}"><b>${sinId ? "SIN ID" : esc(id)}</b></td>`;
+    });
+    cells += `<td>${alertas.length ? `<div class="alerta">${esc(alertas.join(" | "))}</div>` : ""}</td><td><button class="btnDelRow" title="Eliminar colaborador" onclick="quicker.splice(${i},1);renderQuicker();renderHoja1();guardarQuicker()">✕</button></td>`;
+    tr.innerHTML = cells;
+    tb.appendChild(tr);
+  });
+}
+function addQuicker() { quicker.push({ cc: "", nombre: "", dias: nuevoDia(), nuevo: true }); document.getElementById("fQuicker").value = ""; renderQuicker(); renderHoja1(); guardarQuicker(); }
+
+function renderGeo() {
+  let tb = document.getElementById("tbGeo"); if (!tb) return;
+  tb.innerHTML = "";
+  let f = (document.getElementById("fGeo").value || "").toLowerCase();
+  geoTabla.forEach((r, i) => {
+    if (f && !(String(r.id).toLowerCase().includes(f) || String(r.inicio).includes(f) || String(r.fin).includes(f) || String(r.tipoCol).toLowerCase().includes(f) || String(r.tipoTurno).toLowerCase().includes(f) || String(r.estado).toLowerCase().includes(f))) return;
+    let tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="sticky-col"><input value="${esc(r.id)}" onchange="geoTabla[${i}].id=this.value;guardarGeo();renderHorario()"></td>
+      <td><input value="${esc(r.inicio)}" onchange="geoTabla[${i}].inicio=this.value;guardarGeo();renderHorario()"></td>
+      <td><input value="${esc(r.entradaMax)}" onchange="geoTabla[${i}].entradaMax=this.value;guardarGeo()"></td>
+      <td><input value="${esc(r.fin)}" onchange="geoTabla[${i}].fin=this.value;guardarGeo()"></td>
+      <td><input value="${esc(r.horasTrabajo)}" onchange="geoTabla[${i}].horasTrabajo=this.value;guardarGeo()"></td>
+      <td><input value="${esc(r.tipoCol)}" onchange="geoTabla[${i}].tipoCol=this.value;guardarGeo()"></td>
+      <td><input value="${esc(r.minCol)}" onchange="geoTabla[${i}].minCol=this.value;guardarGeo();renderHorario()"></td>
+      <td><input value="${esc(r.inicioCol)}" onchange="geoTabla[${i}].inicioCol=this.value;guardarGeo()"></td>
+      <td><input value="${esc(r.finCol)}" onchange="geoTabla[${i}].finCol=this.value;guardarGeo()"></td>
+      <td><input value="${esc(r.tipoTurno)}" onchange="geoTabla[${i}].tipoTurno=this.value;guardarGeo()"></td>
+      <td><input value="${esc(r.campo)}" onchange="geoTabla[${i}].campo=this.value;guardarGeo()"></td>
+      <td><input value="${esc(r.estado)}" onchange="geoTabla[${i}].estado=this.value;guardarGeo()"></td>
+      <td><button class="btnDelRow" title="Eliminar turno" onclick="geoTabla.splice(${i},1);renderGeo();guardarGeo();renderHorario()">✕</button></td>`;
+    tb.appendChild(tr);
+  });
+  let activos = geoTabla.filter(x => String(x.estado).toLowerCase().includes("activ")).length;
+  let kpi = document.getElementById("kpiGeo");
+  if (kpi) {
+    kpi.innerHTML = `
+      <div class="kpi"><div class="kpi-label">Total Turnos</div><div class="kpi-val">${geoTabla.length}</div></div>
+      <div class="kpi ok"><div class="kpi-label">Turnos Activos</div><div class="kpi-val">${activos}</div></div>
+      <div class="kpi"><div class="kpi-label">Inactivos</div><div class="kpi-val">${geoTabla.length - activos}</div></div>`;
+  }
+}
+function addGeo() { geoTabla.push({ id: "", inicio: "", entradaMax: "", fin: "", horasTrabajo: "", tipoCol: "", minCol: "", inicioCol: "", finCol: "", tipoTurno: "Turno fijo", campo: "", estado: "Activado" }); renderGeo(); guardarGeo(); }
+
+function renderHoja1() {
+  let th = document.getElementById("thHoja1"); if (!th) return;
+  let html = `<th class="sticky-col">CC</th>`;
+  dias.forEach(d => { html += `<th style="text-align:center">${d.dia}</th>`; });
+  th.innerHTML = html;
+  let tb = document.getElementById("tbHoja1"); tb.innerHTML = "";
+  let f = (document.getElementById("fHoja1").value || "").toLowerCase();
+  let sinHor = 0;
+  quicker.forEach(r => {
+    if (!r.cc) return;
+    if (f && !String(r.cc).includes(f)) return;
+    let tr = document.createElement("tr");
+    let cells = `<td class="sticky-col"><b>${esc(r.cc)}</b></td>`;
+    let qw = idQW(r);
+    qw.forEach((id, idx) => {
+      let d = dias[idx];
+      let dd = r.dias[d.fecha] || { horario: "" };
+      let sinId = dd.horario && id === "";
+      if (sinId) sinHor++;
+      cells += `<td style="text-align:center" class="${sinId ? "sinid" : ""}"><b>${sinId ? "SIN ID" : esc(id)}</b></td>`;
+    });
+    tr.innerHTML = cells;
+    tb.appendChild(tr);
+  });
+  let totalPers = quicker.filter(x => x.cc).length;
+  let kpi = document.getElementById("kpiHoja1");
+  if (kpi) {
+    kpi.innerHTML = `
+      <div class="kpi"><div class="kpi-label">Personas</div><div class="kpi-val">${totalPers}</div></div>
+      <div class="kpi"><div class="kpi-label">Días</div><div class="kpi-val">${dias.map(x => x.dia).join(", ")}</div></div>
+      <div class="kpi ${sinHor ? "warn" : "ok"}"><div class="kpi-label">Sin ID</div><div class="kpi-val">${sinHor}</div></div>
+      <div class="kpi"><div class="kpi-label">Horarios</div><div class="kpi-val">${horarioTabla.length}</div></div>
+      <div class="kpi"><div class="kpi-label">GeoVictoria</div><div class="kpi-val">${geoTabla.length}</div></div>`;
+  }
+  validarYCorregir();
+}
+
+// --- Exports (with custom confirmation modal) ---
+function plantillaHorario() {
+  abrirConfirm("Descargar plantilla HORARIO", "¿Deseas descargar el archivo PLANTILLA-HORARIO.xlsx?", () => {
+    let wb = XLSX.utils.book_new();
+    let data = [["HORARIO CAFAM", "HORARIO GEO", "ID", "COLACION", "TIEMPO EXTRA", "VALIDACION", "OBSERVACION"]];
+    horarioTabla.forEach(r => { let v = validacionHorario(r); data.push([r.cafam, r.geo, r.id, r.colacion, r.extra, v.txt, r.obs || ""]); });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data), "HORARIO");
+    XLSX.writeFile(wb, "PLANTILLA-HORARIO.xlsx");
+    toast("Plantilla HORARIO descargada", "success");
+  }, "Descargar");
+}
+function plantillaQuicker() {
+  abrirConfirm("Descargar plantilla QUICKER", "¿Deseas descargar el archivo PLANTILLA-QUICKER.xlsx?", () => {
+    let wb = XLSX.utils.book_new();
+    let row1 = ["TODOS LOS DIAS", null], row2 = ["CC", "NOMBRE Y APELLIDOS"];
+    dias.forEach(d => { row1.push(new Date(d.fecha + "T00:00:00"), null); row2.push("PDV", "HORARIO"); });
+    let data = [row1, row2];
+    quicker.forEach(r => {
+      if (!r.cc) return;
+      let row = [r.cc, r.nombre];
+      dias.forEach(d => { let dd = r.dias[d.fecha] || { pdv: "", horario: "" }; row.push(dd.pdv, dd.horario); });
+      data.push(row);
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data), "QUICKER");
+    XLSX.writeFile(wb, "PLANTILLA-QUICKER.xlsx");
+    toast("Plantilla QUICKER descargada", "success");
+  }, "Descargar");
+}
+function plantillaGeo() {
+  abrirConfirm("Descargar plantilla GEOVICTORIA", "¿Deseas descargar el archivo GEOVICTORIA-Shifts.xlsx?", () => {
+    let wb = XLSX.utils.book_new();
+    let data = [["ID", "Hora de Inicio", "Hora Entrada Máx", "Hora de Fin", "Horas Trabajo", "Tipo Colación", "Minutos Colación", "Inicio Colación", "Fin Colación", "Tipo de turno", "Campo Personalizado", "Estado"]];
+    geoTabla.forEach(r => data.push([r.id, r.inicio, r.entradaMax, r.fin, r.horasTrabajo, r.tipoCol, r.minCol, r.inicioCol, r.finCol, r.tipoTurno, r.campo, r.estado]));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data), "Shifts");
+    XLSX.writeFile(wb, "GEOVICTORIA-Shifts.xlsx");
+    toast("Plantilla GeoVictoria descargada", "success");
+  }, "Descargar");
+}
+function descargarHorario() {
+  abrirConfirm("Descargar HORARIO", "¿Deseas descargar el archivo HORARIO.xlsx?", () => {
+    let wb = XLSX.utils.book_new();
+    let data = [["HORARIO CAFAM", "HORARIO GEO", "ID", "COLACION", "TIEMPO EXTRA", "VALIDACION", "OBSERVACION"]];
+    horarioTabla.forEach(r => { let v = validacionHorario(r); data.push([r.cafam, r.geo, r.id, r.colacion, r.extra, v.txt, r.obs || ""]); });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data), "HORARIO");
+    XLSX.writeFile(wb, "HORARIO.xlsx");
+    toast("HORARIO.xlsx descargado", "success");
+  }, "Descargar");
+}
+function descargarGeo() {
+  abrirConfirm("Descargar GeoVictoria", "¿Deseas descargar el archivo GEOVICTORIA-Shifts.xlsx?", () => {
+    let wb = XLSX.utils.book_new();
+    let data = [["ID", "Hora de Inicio", "Hora Entrada Máx", "Hora de Fin", "Horas Trabajo", "Tipo Colación", "Minutos Colación", "Inicio Colación", "Fin Colación", "Tipo de turno", "Campo Personalizado", "Estado"]];
+    geoTabla.forEach(r => data.push([r.id, r.inicio, r.entradaMax, r.fin, r.horasTrabajo, r.tipoCol, r.minCol, r.inicioCol, r.finCol, r.tipoTurno, r.campo, r.estado]));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data), "Shifts");
+    XLSX.writeFile(wb, "GEOVICTORIA-Shifts.xlsx");
+    toast("GEOVICTORIA-Shifts.xlsx descargado", "success");
+  }, "Descargar");
+}
+function datosHoja1() {
+  let h1 = [["CC"]];
+  dias.forEach(d => h1[0].push(d.dia));
+  quicker.forEach(r => {
+    if (!r.cc) return;
+    let row = [r.cc];
+    idQW(r).forEach(id => row.push(id));
+    h1.push(row);
+  });
+  return h1;
+}
+function descargarSoloHoja1() {
+  abrirConfirm("Descargar Planificación", "¿Deseas descargar Planificacion-Q-W.xlsx (solo CC y días en número)?", () => {
+    let wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(datosHoja1()), "PLANIFICACION");
+    XLSX.writeFile(wb, "Planificacion-Q-W.xlsx");
+    toast("Planificacion-Q-W.xlsx descargado", "success");
+  }, "Descargar");
+}
+
+// Initial render
+renderHorario(); renderQuicker(); renderHoja1(); renderGeo();
+</script>
+</body>
+</html>'''
+
+with open("PLANIFICACION-v2.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print("Generated PLANIFICACION-v2.html successfully.")
